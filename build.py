@@ -106,6 +106,11 @@ SECTIONS = {
              "Restaurants film a shot list on their phone; Miseo edits it into vertical video, "
              "writes the hooks with Claude, schedules the posts and tracks the sales.",
              [("GitHub", GH + "miseo")]),
+            ("App", "Rally",
+             "Study with your friends and actually get work done. Rooms share one focus timer, "
+             "everyone's goal is visible, phones go away, and finishing earns points. I built it "
+             "because our study sessions kept turning into hangouts. iPhone app in development.",
+             [("Live", "https://vishinoo.github.io/rally/"), ("GitHub", GH + "rally")]),
             ("Essay", "Everything I've Built in 2026",
              "A roundup of what I built this year and what I'm building now.",
              [("Read", SUB + "my-building-this-summer")]),
