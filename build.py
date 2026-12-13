@@ -156,9 +156,9 @@ SECTIONS = {
             ("About", "Vishnu Krishnamurthy",
              "A passionate builder and aspiring entrepreneur and VC. Made $100k+ in ecommerce, "
              "and built Tickr into an app with 6,500+ downloads and 3M+ views. BCom at the "
-             "University of Alberta, class of '28. Previously at Flare Risk Labs.",
-             [("GitHub", "https://github.com/vishinoo"),
-              ("LinkedIn", "https://www.linkedin.com/in/vishnukrishnamurthy")]),
+             "University of Alberta, class of '28. Previously a financial engineer at Flare Risk Labs.",
+             [("Contact me", "https://www.linkedin.com/in/vishnukrishnamurthy"),
+              ("GitHub", "https://github.com/vishinoo")]),
             ("Game", "Poker Bot",
              "A terminal poker trainer that teaches EV, combinatorics and Monte Carlo equity "
              "level by level, against a bot that coaches you. Pure Python.",
@@ -176,7 +176,7 @@ def card(kind, title, text, links):
         f'<a href="{escape(u)}" target="_blank" rel="noopener">{escape(l)} &rarr;</a>'
         for l, u in links)
     bg = f'images/cards/{slug(title)}.jpg'
-    return (f'      <article class="card">\n'
+    return (f'      <article class="card card-{slug(title)}">\n'
             f'        <div class="card-bg"><img src="{bg}" alt="" loading="lazy"></div>\n'
             f'        <span class="kind">{escape(kind)}</span>\n'
             f'        <h3>{escape(title)}</h3>\n'

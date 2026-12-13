@@ -148,3 +148,11 @@ a:hover { text-decoration: underline; text-underline-offset: 4px; }
   .card:last-child:nth-child(n) { grid-column: auto; }
   .art .slot { min-height: 0; }
 }
+
+/* Portrait on the About box: frame the face, black-and-white until hover */
+.card-vishnu-krishnamurthy .card-bg img {
+  object-position: 50% 0%;
+  filter: grayscale(100%) contrast(1.08) brightness(0.95);
+  transition: transform 0.8s ease, filter 0.6s ease;
+}
+.card-vishnu-krishnamurthy:hover .card-bg img { filter: none; }
