@@ -48,7 +48,7 @@ SECTIONS = {
              [("GitHub", GH + "bloom")]),
             ("App", "Tickr",
              "A trading journal that scores your market calls against real prices. "
-             "React Native and Supabase, with 7,500+ downloads.",
+             "React Native and Supabase, with 6,500+ downloads and 3M+ views.",
              [("GitHub", GH + "Tickr-Trade-Tracker"),
               ("Live", "https://vishinoo.github.io/Tickr-Trade-Tracker/")]),
             ("Essay", "Valuation: MDA Space",
@@ -154,9 +154,11 @@ SECTIONS = {
         "intro": "Everything else: background, side projects and where to find me.",
         "cards": [
             ("About", "Vishnu Krishnamurthy",
-             "Finance student who ships software. BCom at the University of Alberta, class of "
-             "'28. Previously at Flare Risk Labs.",
-             [("GitHub", "https://github.com/vishinoo")]),
+             "A passionate builder and aspiring entrepreneur and VC. Made $100k+ in ecommerce, "
+             "and built Tickr into an app with 6,500+ downloads and 3M+ views. BCom at the "
+             "University of Alberta, class of '28. Previously at Flare Risk Labs.",
+             [("GitHub", "https://github.com/vishinoo"),
+              ("LinkedIn", "https://www.linkedin.com/in/vishnukrishnamurthy")]),
             ("Game", "Poker Bot",
              "A terminal poker trainer that teaches EV, combinatorics and Monte Carlo equity "
              "level by level, against a bot that coaches you. Pure Python.",
