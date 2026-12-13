@@ -86,10 +86,23 @@ SECTIONS = {
              [("Site", "https://noctusai.org/grove"), ("GitHub", GH + "GROVE"),
               ("Essay", SUB + "building-grove")]),
             ("Company", "Noctus",
-             "Describe what you're trying to accomplish and Noctus builds an AI app for it, "
-             "with its own interface, memory, tools and commands, that keeps working after you "
-             "close the tab. Noctus 2 is in private beta.",
+             "The company I'm building around AI that does real work for people. Two versions "
+             "have shipped so far, each below with its code, and the third is in the works.",
              [("Site", "https://noctusai.org")]),
+            ("Product", "Noctus V1",
+             "AI agents for small businesses. Hire an agent from a marketplace of 74 (an "
+             "after-hours call catcher for a plumber, a quote follow-up) or describe one in a "
+             "sentence. Connect Twilio, Gmail or Shopify, and it runs on its own whenever a call "
+             "is missed or an order lands. Each agent is a workflow of triggers, AI steps and "
+             "actions. React, Express and Supabase.",
+             [("GitHub", GH + "noctus-v1")]),
+            ("Product", "Noctus V2",
+             "Tell it what you're trying to accomplish and it builds you an AI app for that goal, "
+             "with its own data, uploads, team of agents, commands and dashboard. The app keeps "
+             "working after you close the tab: agents run on schedules, and a goal loop sets "
+             "today's mission and replans as you log progress. Apps can be published so others "
+             "can add them.",
+             [("GitHub", GH + "noctus-v2")]),
             ("Agent", "Joblin",
              "Finds jobs, tailors your resume and cover letter, fills in the application and "
              "emails the hiring team. Runs locally, and free with Ollama.",
