@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 90" fill="none" stroke="#fff" stroke-width="4.2" stroke-linejoin="miter" stroke-linecap="square">
+  <!-- triangle whose base breaks at the stem: left half runs into the stem, right half hooks up beside it -->
+  <path d="M50 84 L5 84 L50 6 L95 84 L58 84 L58 78"/>
+  <!-- stem -->
+  <path d="M50 84 L50 62"/>
+  <!-- three leaves -->
+  <path d="M50 59 C45.5 53 45.5 46 50 39 C54.5 46 54.5 53 50 59 Z"/>
+  <path d="M50 62 C42.5 63 36 58.5 35 50.5 C43 49.5 48.8 54 50 62 Z"/>
+  <path d="M50 62 C57.5 63 64 58.5 65 50.5 C57 49.5 51.2 54 50 62 Z"/>
+</svg>

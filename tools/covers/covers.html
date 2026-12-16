@@ -1,0 +1,130 @@
+<!DOCTYPE html><meta charset="utf-8">
+<!-- Source artwork for the square covers. Each .cover has one .bg and up to three floating .ly layers.
+     Render with: node tools/covers/render.js [id ...]   (needs playwright-core, Chrome and cwebp) -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500&family=Plus+Jakarta+Sans:wght@700;800&family=Instrument+Serif:ital@0;1&family=Archivo:wdth,wght@100..125,400..800&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Montserrat:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=block" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}body{background:transparent;-webkit-font-smoothing:antialiased}
+.cover{position:relative;width:1200px;height:1200px;overflow:hidden;margin-bottom:20px}
+.bg,.ly{position:absolute;inset:0}.bg *,.ly>*,.abs>*{position:absolute}
+.c{left:0;right:0;text-align:center}
+.shot{border-radius:22px;background-repeat:no-repeat;box-shadow:0 60px 90px -30px rgb(0 0 0/.55),0 0 0 1.5px rgb(255 255 255/.12)}
+.lite{box-shadow:0 50px 80px -30px rgb(30 35 60/.35),0 0 0 1.5px rgb(20 25 40/.08)}
+</style>
+
+<section class="cover" id="grove">
+  <div class="bg"><img src="src/grove-sky.png" style="inset:0;width:1200px;height:1200px;transform:scale(1.25) rotate(180deg);filter:brightness(1.35) saturate(1.1)">
+    <img src="src/grove-glyph.png" style="left:553px;top:120px;width:94px">
+    <div class="c" style="top:236px;color:#fff;font:300 210px/1 Inter;letter-spacing:-.055em">Grove</div></div>
+  <div class="ly"><img src="src/grove-glasses.png" style="left:120px;top:500px;width:900px;filter:drop-shadow(0 60px 40px rgb(0 15 22/.5))"></div>
+  <div class="ly"><img src="src/grove-ring.png" style="left:740px;top:765px;width:270px;filter:drop-shadow(0 50px 30px rgb(0 15 22/.55))"></div>
+</section>
+
+<section class="cover" id="noctus">
+  <div class="bg" style="background:radial-gradient(62% 58% at 34% 42%,#0b4fd0 0 22%,#2f6fe0 48%,transparent 100%),radial-gradient(40% 70% at 92% 8%,#6f9bec,transparent),#ccd4e6">
+    <div class="c" style="bottom:110px;color:#fff;font:800 168px/1 'Plus Jakarta Sans';letter-spacing:-.05em">Noctus</div></div>
+  <div class="ly"><img src="src/noctus-star.png" style="left:300px;top:130px;width:600px;filter:drop-shadow(0 40px 50px rgb(5 30 100/.4))"></div>
+  <div class="ly"><img src="src/otto.png" style="left:905px;top:640px;width:150px;filter:drop-shadow(0 24px 24px rgb(5 30 100/.35))"></div>
+</section>
+
+<section class="cover" id="noctus-v1">
+  <div class="bg" style="background:radial-gradient(70% 60% at 50% 0,#3a2c74,transparent),#0a0a14">
+    <img src="src/noctus-star.png" style="left:525px;top:104px;width:150px">
+    <div class="c" style="top:262px;color:#fff;font:800 124px/1 'Plus Jakarta Sans';letter-spacing:-.045em">Noctus V1</div></div>
+  <div class="ly"><div class="shot" style="left:110px;top:500px;width:980px;height:612px;background-image:url(../../images/cards/noctus-v1.jpg);background-size:cover"></div></div>
+</section>
+
+<section class="cover" id="noctus-v2">
+  <div class="bg" style="background:radial-gradient(70% 60% at 50% 0,#0d4f63,transparent),#050d12">
+    <img src="src/noctus-star.png" style="left:525px;top:104px;width:150px">
+    <div class="c" style="top:262px;color:#fff;font:800 124px/1 'Plus Jakarta Sans';letter-spacing:-.045em">Noctus V2</div></div>
+  <div class="ly"><div class="shot" style="left:110px;top:500px;width:980px;height:612px;background-image:url(../../images/cards/noctus-v2.jpg);background-size:cover"></div></div>
+</section>
+
+<section class="cover" id="tickr">
+  <div class="bg" style="background:radial-gradient(60% 50% at 50% 78%,#12583a,transparent),#030504">
+    <svg viewBox="995 52 143 136" style="left:262px;top:128px;width:150px"><path fill="#5ac88e" d="M999 167 1045 99 1058 116 1089 56 1134 160 1093 148 1037 184 1031 148z"/></svg>
+    <div style="left:446px;top:96px;color:#fff;font:700 188px/1 Montserrat;letter-spacing:-.05em">tickr.</div></div>
+  <div class="ly"><div class="ph" style="left:130px;top:420px;transform:rotate(-7deg);--x:-99px;--y:-266px"></div></div>
+  <div class="ly"><div class="ph" style="left:682px;top:420px;transform:rotate(7deg);--x:-957px;--y:-270px"></div></div>
+  <div class="ly"><div class="ph" style="left:402px;top:356px;--x:-533px;--y:-272px;zoom:1.08;left:370px;top:330px"></div></div>
+  <style>.ph{width:346px;height:742px;border-radius:56px;background:url(../../images/cards/tickr.jpg) var(--x) var(--y)/1400px;box-shadow:0 50px 70px -20px #000}</style>
+</section>
+
+<section class="cover" id="modelcraft">
+  <div class="bg" style="background:#13233f"><div style="inset:0;background:repeating-linear-gradient(0deg,#ffffff12 0 2px,transparent 2px 100px),repeating-linear-gradient(90deg,#ffffff12 0 2px,transparent 2px 200px)"></div>
+    <div class="c" style="top:190px;color:#fff;font:800 138px/1 Archivo;font-stretch:125%;letter-spacing:-.045em"><span style="position:static;color:#ffc83d">=</span>Modelcraft</div></div>
+  <div class="ly"><div class="sheet" style="left:140px;top:470px"><i>Revenue</i><b>120.0</b><b>138.0</b><b>158.7</b><i>EBITDA</i><b>30.0</b><b>34.5</b><b>39.7</b><i>Margin</i><b>25%</b><b>25%</b><b>25%</b><i>Net debt</i><b>90.0</b><b>62.0</b><b>31.0</b></div></div>
+  <div class="ly"><div style="left:560px;top:930px;padding:34px 44px;background:#fff0a1;border:5px solid #dcbf3c;font:500 58px/1 'IBM Plex Mono';color:#1544d8;box-shadow:0 40px 60px -20px #000a">=C4*(1+$B$2)</div></div>
+  <style>.sheet{display:grid;grid-template-columns:300px repeat(3,207px);background:#d8dde6;gap:3px;padding:3px;box-shadow:0 60px 80px -30px #000c}.sheet>*{background:#fff;padding:24px;font:500 42px/1.1 'IBM Plex Mono';color:#19212e;text-align:right}.sheet i{font:500 42px/1.1 Archivo;text-align:left;background:#f3f5f8}</style>
+</section>
+
+<section class="cover" id="miseo">
+  <div class="bg"><div style="inset:0;background:url(../../images/cards/miseo.jpg) 62% 50%/cover"></div><div style="inset:0;background:linear-gradient(transparent 45%,rgb(17 12 10/.8))"></div>
+    <div style="left:300px;bottom:108px;color:#fff;font:600 170px/1 Geist;letter-spacing:-.055em">Miseo</div></div>
+  <div class="ly"><img src="src/miseo.png" style="left:88px;bottom:104px;width:176px;border-radius:40px;box-shadow:0 30px 50px -10px #000a"></div>
+</section>
+
+<section class="cover" id="quantai">
+  <div class="bg" style="background:#efede8"><div class="c" style="top:128px;color:#16171a;font:400 220px/1 'Instrument Serif';letter-spacing:-.035em">Quant<em style="position:static;color:#8a8478">AI</em></div></div>
+  <div class="ly"><div class="shot lite" style="left:90px;top:450px;width:1020px;height:632px;background-image:url(../../images/cards/quantai.jpg);background-size:1500px;background-position:-230px -67px"></div></div>
+</section>
+
+<section class="cover" id="joblin">
+  <div class="bg" style="background:radial-gradient(60% 55% at 50% 60%,#5b8cff,transparent),#1747c9"><div class="c" style="top:96px;color:#fff;font:600 230px/1 Geist;letter-spacing:-.06em">Joblin</div></div>
+  <div class="ly"><img src="src/joblin.png" style="left:230px;top:350px;width:740px;filter:drop-shadow(0 50px 40px rgb(4 20 80/.5))"></div>
+</section>
+
+<section class="cover" id="panoptes-ems">
+  <div class="bg" style="background:radial-gradient(60% 50% at 50% 100%,#54191a,transparent),#040506"><img src="src/argus.png" style="left:520px;top:80px;width:160px">
+    <div class="c" style="top:268px;color:#f2f4f6;font:600 140px/1 Archivo;letter-spacing:-.04em">Panoptes</div></div>
+  <div class="ly"><div class="shot" style="left:90px;top:450px;width:980px;height:490px;background-image:url(../../images/cards/panoptes-ems.jpg);background-size:2730px;background-position:-766px -504px"></div></div>
+  <div class="ly"><div class="shot" style="left:530px;top:770px;width:590px;height:344px;background-image:url(../../images/cards/panoptes-ems.jpg);background-size:1908px;background-position:-1290px -281px"></div></div>
+</section>
+
+<section class="cover" id="open-lbo-dcf-studio">
+  <div class="bg" style="background:radial-gradient(70% 60% at 20% 10%,#6d63f2,transparent),#3a2fc4"><div style="left:100px;top:104px;color:#fff;font:500 150px/.98 Inter;letter-spacing:-.06em">Open LBO<br>and DCF</div></div>
+  <div class="ly"><div class="irr" style="left:100px;top:478px"></div></div>
+  <div class="ly"><div style="left:806px;top:262px;padding:30px 40px;border-radius:30px;background:#16143a;color:#fff;font:500 40px/1.3 Inter;box-shadow:0 40px 60px -20px #0008">IRR<br><span style="position:static;font-size:92px;letter-spacing:-.05em;line-height:1">24.6%</span></div></div>
+  <style>.irr{width:1000px;padding:34px;border-radius:40px;background:#fff;display:grid;grid-template-columns:200px repeat(4,1fr);gap:10px;box-shadow:0 60px 90px -30px #0009;font:500 40px/1 Inter;color:#16143a;text-align:center;font-variant-numeric:tabular-nums}.irr>*{padding:21px 0;border-radius:16px}</style>
+  <script>{const t=document.querySelector('.irr');let h='<span style="padding-top:0"></span>'+[3,4,5,6].map(n=>`<span>Yr ${n}</span>`).join('');for(const m of [1.5,2,2.5,3,3.5]){h+=`<span>${m.toFixed(1)}x</span>`;for(const n of [3,4,5,6]){const r=(m**(1/n)-1)*100;h+=`<span style="background:${m===3&&n===5?'#3a2fc4;color:#fff':`rgb(58 47 196/${Math.min(.34,r/150).toFixed(2)})`}">${r.toFixed(1)}</span>`}}t.innerHTML=h}</script>
+</section>
+
+<section class="cover" id="nook">
+  <div class="bg" style="background:linear-gradient(170deg,#8ea3ad,#41535f)"><div class="c" style="top:92px;color:#d4efb4;font:500 180px/1 'Geist Mono';letter-spacing:-.08em">nook</div></div>
+  <div class="ly"><div class="w" style="left:150px;top:560px;width:572px;height:575px;--p:-22px -600px"></div></div>
+  <div class="ly"><div class="w" style="left:560px;top:366px;width:548px;height:262px;--p:-22px -313px"></div></div>
+  <div class="ly"><div class="w" style="left:790px;top:740px;width:256px;height:252px;--p:-22px -26px"></div></div>
+  <style>.w{border-radius:44px;background:url(../../images/cards/nook.jpg) var(--p)/588px;box-shadow:0 40px 60px -16px #14202a99;width:548px}</style>
+</section>
+
+<section class="cover" id="rally">
+  <div class="bg" style="background:#f1ede3"><div class="c" style="top:60px;color:#1c1d1b;font:400 300px/1 'Instrument Serif';letter-spacing:-.03em">Rally</div></div>
+  <div class="ly"><div class="abs" style="left:110px;top:420px;width:980px;height:690px;border-radius:56px;background:#1c1d1b;color:#f4f1ea;box-shadow:0 70px 90px -30px #1c1d1b88"><span style="left:60px;top:54px;font:400 66px/1 'Instrument Serif'">The Late Library</span><span class="c" style="top:190px;font:400 310px/1 'Instrument Serif';letter-spacing:-.02em">18:42</span><span style="left:60px;right:60px;top:556px;height:8px;border-radius:9px;background:#3c3d3a"></span><span style="left:60px;width:560px;top:556px;height:8px;border-radius:9px;background:#b8864b"></span><span style="left:60px;top:594px;font:500 34px/1 Inter;color:#a9a69d">5 studying</span></div></div>
+  <div class="ly"><div style="left:790px;top:340px;padding:30px 44px;border-radius:99px;background:#3f5a47;color:#fff;font:500 44px/1 Inter;box-shadow:0 34px 50px -16px #1c1d1b88">+40 points</div></div>
+</section>
+
+<section class="cover" id="bloom">
+  <div class="bg" style="background:radial-gradient(50% 40% at 50% 100%,#1a2c4d,transparent),#000"><img src="src/bloom.svg" style="left:500px;top:110px;width:200px"><div class="c" style="top:330px;color:#fff;font:400 120px/1 Montserrat;letter-spacing:.02em">Bloom</div></div>
+  <div class="ly"><div style="left:150px;top:540px;width:900px;height:900px;border-radius:50%;overflow:hidden;box-shadow:0 0 120px 10px #2d62b055"><canvas id="globe" width="900" height="900"></canvas></div></div>
+</section>
+
+<section class="cover" id="oddity">
+  <div class="bg" style="background:radial-gradient(60% 50% at 80% 0,#7a3510,transparent),#0d0c0b"><div class="c" style="top:120px;color:#fff;font:600 210px/1 Geist;letter-spacing:-.06em">Oddity</div></div>
+  <div class="ly"><div class="shot" style="left:80px;top:420px;width:610px;height:380px;background:url(src/oddity-home.png) -184px -1142px/2880px"></div></div>
+  <div class="ly"><div class="shot" style="left:510px;top:740px;width:610px;height:380px;background:url(src/oddity-home.png) -818px -1142px/2880px"></div></div>
+</section>
+
+<section class="cover" id="poker-bot">
+  <div class="bg" style="background:radial-gradient(70% 70% at 50% 45%,#17694a,#0a3626)"><div class="c" style="top:110px;color:#fff;font:700 150px/1 Montserrat;letter-spacing:-.05em">Poker Bot</div></div>
+  <div class="ly"><div class="pc" style="left:270px;top:360px;transform:rotate(-9deg)"><b>A</b><u>♥</u></div></div>
+  <div class="ly"><div class="pc" style="left:570px;top:372px;transform:rotate(8deg)"><b>K</b><u>♥</u></div></div>
+  <div class="ly"><div style="left:150px;top:900px;width:900px;padding:40px 48px;border-radius:26px;background:#07110d;color:#d9eadf;font:500 38px/1.5 'Geist Mono';white-space:pre;box-shadow:0 50px 70px -20px #000b">A♥ K♥ vs Q♠ Q♦ on 2♥ 7♥ J♣<br><span style="position:static;color:#6fe3a5">Equity 54.44%</span></div></div>
+  <style>.pc{width:370px;height:510px;border-radius:34px;background:#fff;color:#c8202c;box-shadow:0 40px 60px -20px #000a}.pc b{position:absolute;left:34px;top:20px;font:500 120px/1 Inter;letter-spacing:-.06em}.pc u{position:absolute;right:34px;bottom:10px;text-decoration:none;font:230px/1 Arial}</style>
+</section>
+
+<script>
+// A lit sphere of the night-side map Bloom itself uses
+window.ready=(async()=>{const im=new Image();im.src='src/earth.jpg';await im.decode();const s=document.createElement('canvas');s.width=im.width;s.height=im.height;const sg=s.getContext('2d');sg.drawImage(im,0,0);const src=sg.getImageData(0,0,s.width,s.height).data,g=globe.getContext('2d'),o=g.createImageData(900,900);
+const lat0=.62,lon0=-1.45;for(let y=0;y<900;y++)for(let x=0;x<900;x++){const X=(x-450)/450,Y=(450-y)/450,r=X*X+Y*Y,i=(y*900+x)*4;if(r>1)continue;const Z=Math.sqrt(1-r),la=Math.asin(Y*Math.cos(lat0)+Z*Math.sin(lat0)),lo=lon0+Math.atan2(X,Z*Math.cos(lat0)-Y*Math.sin(lat0));
+const u=Math.floor(((lo/(2*Math.PI)+.5)%1+1)%1*s.width),v=Math.min(s.height-1,Math.floor((.5-la/Math.PI)*s.height)),k=(v*s.width+u)*4,rim=Math.pow(1-Z,3);o.data[i]=src[k]*1.5+rim*90;o.data[i+1]=src[k+1]*1.5+rim*150;o.data[i+2]=src[k+2]*1.6+rim*255+8;o.data[i+3]=255*Math.min(1,(1-Math.sqrt(r))*450)}g.putImageData(o,0,0);await document.fonts.ready})();
+</script>

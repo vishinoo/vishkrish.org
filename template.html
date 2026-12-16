@@ -23,7 +23,7 @@
     <nav aria-label="Main">
       <a href="#all" data-nav="work">Work</a>
       <a href="#about" data-nav="about">About</a>
-      <a href="{{LinkedIn}}" target="_blank" rel="noopener">Contact</a>
+      <a href="mailto:{{Email}}" data-contact>Contact</a>
     </nav>
   </header>
 
@@ -39,27 +39,47 @@
     <a class="close" href="#all" aria-label="Close and return to all work"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></a>
 
     <section class="about" aria-labelledby="about-title">
+      <figure>
+        <canvas role="img" aria-label="Two paintings by Vishnu, drawn in loose grains of colour that scatter when touched"></canvas>
+        <div class="frame"></div>
+        <figcaption><span class="piece">Racer, 2023</span><button type="button" class="swap">Show Belly</button></figcaption>
+      </figure>
       <div class="about-text">
         <h2 id="about-title">I like building things people use, then writing about why they matter.</h2>
         <p>I'm a Bachelor of Commerce student at the University of Alberta, class of 2028, and previously a financial engineer at Flare Risk Labs. I made $100k+ in ecommerce, then built Tickr, an app with 6,500+ downloads and 3M+ views. Now I'm building Noctus, and I hope to spend my career as a founder or in venture capital.</p>
-        <p class="links"><a href="{{LinkedIn}}" target="_blank" rel="noopener">Message me on LinkedIn</a><a href="{{GitHub}}" target="_blank" rel="noopener">GitHub</a><a href="{{Substack}}" target="_blank" rel="noopener">Substack</a></p>
+        <p class="links"><a href="mailto:{{Email}}" data-contact>Email me</a><a href="resume/vishnu-krishnamurthy-resume-finance.pdf" target="_blank">Finance résumé</a><a href="resume/vishnu-krishnamurthy-resume-software.pdf" target="_blank">Software résumé</a></p>
       </div>
-      <figure>
-        <canvas role="img" aria-label="Racer, a painting of a masked racing driver, drawn out of small characters"></canvas>
-        <figcaption>Racer, 2023. Touch it to see the paint.</figcaption>
-      </figure>
     </section>
   </main>
 
   <div class="bar">
-    <div class="views" role="group" aria-label="Layout">
+    <div class="views" role="group" aria-label="Layout"><i class="pill" aria-hidden="true"></i>
       <button type="button" data-layout="tray" aria-label="Tray layout" title="Tray"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6l5 2v8l-5-2zM8 5l5 2v8M12 3l5 2v8l-2-.8"/></svg></button>
       <button type="button" data-layout="grid" aria-label="Grid layout" title="Grid"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h5.5v5.5H3zM11.500 3H17v5.500h-5.500zM3 11.500h5.500V17H3zM11.500 11.500H17V17h-5.500z"/></svg></button>
     </div>
-    <nav class="filters" aria-label="Filter work">{{filters}}</nav>
+    <nav class="filters" aria-label="Filter work"><i class="pill" aria-hidden="true"></i>{{filters}}</nav>
   </div>
 
-  <script src="mosaic.js"></script>
+  <div class="contact" role="dialog" aria-labelledby="contact-title" hidden>
+    <h2 id="contact-title">Say hello</h2>
+    <button type="button" class="copy" data-copy="{{Email}}"><span class="address">{{Email}}</span><span class="state" aria-live="polite">Copy</span></button>
+    <ul>
+      <li><a href="mailto:{{Email}}">Write in your mail app</a></li>
+      <li><a href="https://mail.google.com/mail/?view=cm&amp;to={{Email}}" target="_blank" rel="noopener">Write in Gmail</a></li>
+    </ul>
+    <ul>
+      <li><a href="{{LinkedIn}}" target="_blank" rel="noopener">LinkedIn</a></li>
+      <li><a href="{{GitHub}}" target="_blank" rel="noopener">GitHub</a></li>
+      <li><a href="{{Substack}}" target="_blank" rel="noopener">Substack</a></li>
+    </ul>
+    <ul>
+      <li><a href="resume/vishnu-krishnamurthy-resume-finance.pdf" target="_blank">Finance résumé</a></li>
+      <li><a href="resume/vishnu-krishnamurthy-resume-software.pdf" target="_blank">Software résumé</a></li>
+    </ul>
+  </div>
+
+  <script src="paintings.js"></script>
+  <script src="grain.js"></script>
   <script src="main.js"></script>
 </body>
 </html>

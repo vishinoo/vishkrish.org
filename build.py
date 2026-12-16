@@ -2,8 +2,10 @@
 
 Add a work: copy an entry, save its picture as images/cards/<id>.jpg, then run
     python3 build.py
-Works without a picture get a plain typographic plate until one is added.
-Uses macOS `sips` to make the lighter plate images in images/plates/.
+Uses macOS `sips` to crop the square plate images in images/plates/.
+
+Projects with a folder in images/covers/ use that designed cover instead. Those are drawn in
+tools/covers/covers.html and rendered with: node tools/covers/render.js
 """
 import base64, os, re, struct, subprocess, tempfile
 from html import escape
@@ -12,10 +14,21 @@ GH = "https://github.com/vishinoo/"
 SUB = "https://vishinary.substack.com/p/"
 ME = {"GitHub": "https://github.com/vishinoo",
       "LinkedIn": "https://www.linkedin.com/in/vishnukrishnamurthy",
-      "Substack": "https://vishinary.substack.com/"}
+      "Substack": "https://vishinary.substack.com/",
+      "Email": "vishnu.krishnamurthy19@gmail.com"}
 
 FILTERS = [("all", "All"), ("finance", "Finance"), ("comp-sci", "Comp-sci"),
            ("creative", "Creative"), ("essays", "Essays")]
+
+IN_THE_WORKS = {"grove", "noctus", "bloom", "rally"}
+
+# How a layered cover moves: "object" drifts and turns, "rooted" stays on the bottom edge, others only drift
+MOTION = {"grove": "object", "noctus": "object", "joblin": "object", "nook": "object", "poker-bot": "object", "bloom": "rooted"}
+
+# Where the square starts when a wide picture is cropped, from 0 (left or top) to 1. Default: the middle.
+CROP = {"valuation-burford-capital": .85, "the-m-a-supercycle": .72, "ipos-are-losing-importance": .63,
+        "the-search-for-the-next-great-company": .08, "everything-i-ve-built-in-2026": .76, "the-tyranny-of-the-self": 0,
+        "the-contrarian-s-dilemma": .63, "the-palantir-question": 1, "racer": .2, "belly": .5}
 
 # (id, title, kind, section, text, links[, image path])
 WORKS = [
@@ -33,7 +46,7 @@ WORKS = [
      "What happens when software stops being a tool and becomes the thing an organization runs on?",
      [("Read the essay", SUB + "the-palantir-question")]),
     ("noctus", "Noctus", "Company", "comp-sci",
-     "The company I'm building around AI that does real work for people. Two versions have shipped, and the third is in the works.",
+     "The AI hub for your whole company. Every team hands work to AI agents in one place. Otto picks the right agent and model for each step, and anything risky waits for a person to sign off.",
      [("Visit site", "https://noctusai.org")]),
     ("noctus-v1", "Noctus V1", "Product", "comp-sci",
      "AI agents for small businesses. Hire one from a marketplace of 74, or describe one in a sentence. Connect Twilio, Gmail or Shopify, and it runs on its own whenever a call is missed or an order lands. React, Express and Supabase.",
@@ -75,7 +88,7 @@ WORKS = [
     ("the-contrarian-s-dilemma", "The Contrarian's Dilemma", "Essay", "creative",
      "When is being wrong actually the right strategy?",
      [("Read the essay", SUB + "the-contrarians-dilemma")]),
-    ("rally", "Rally", "iPhone app, in development", "comp-sci",
+    ("rally", "Rally", "iPhone app", "comp-sci",
      "Study with your friends and actually get work done. Rooms share one focus timer, everyone's goal is visible, phones go away, and finishing earns points. I built it because our study sessions kept turning into hangouts.",
      [("Visit site", "https://vishinoo.github.io/rally/"), ("GitHub", GH + "rally")]),
     ("bloom", "Bloom", "Desktop app", "finance",
@@ -126,50 +139,63 @@ def pixels(path, w, h):
     return rows[::-1] if bh > 0 else rows
 
 
-def plate(id, src):
-    """Make the light plate image; return (path, w, h, pale tint of its average colour)."""
-    if not os.path.exists(src):
-        return None
+def size(path):
+    info = sips("-g", "pixelWidth", "-g", "pixelHeight", path)
+    return [int(re.search(k + r": (\d+)", info)[1]) for k in ("pixelWidth", "pixelHeight")]
+
+
+def square(id, src):
+    """Crop a picture to the square that every plate shares."""
     out = f"images/plates/{id}.jpg"
-    if not os.path.exists(out) or os.path.getmtime(out) < os.path.getmtime(src):
-        sips("-s", "format", "jpeg", "-s", "formatOptions", 78, "-Z", 1000, src, "--out", out)
-    info = sips("-g", "pixelWidth", "-g", "pixelHeight", out)
-    w, h = (int(re.search(k + r": (\d+)", info)[1]) for k in ("pixelWidth", "pixelHeight"))
-    px = [p for row in pixels(out, 12, 12) for p in row]
+    if not os.path.exists(out) or os.path.getmtime(out) < max(os.path.getmtime(src), os.path.getmtime(__file__)):
+        w, h = size(src)
+        n, at = min(w, h), CROP.get(id, .5)
+        sips("-s", "format", "jpeg", "-s", "formatOptions", 95, "-c", n, n,
+             "--cropOffset", max(1, round((h - n) * at)), max(1, round((w - n) * at)), src, "--out", out)
+        sips("-s", "formatOptions", 80, "-Z", min(n, 900), out, "--out", out)
+    return out
+
+
+def tint(path):
+    """A pale wash of the picture's average colour, for the page behind it."""
+    px = [p for row in pixels(path, 12, 12) for p in row]
     avg = [sum(p[i] for p in px) / len(px) for i in range(3)]
     mean = sum(avg) / 3
-    tint = [max(0, min(255, round(241 + (c - mean) * .5))) for c in avg]
-    return out, w, h, "rgb(%d %d %d)" % tuple(tint)
+    return "rgb(%d %d %d)" % tuple(max(0, min(255, round(241 + (c - mean) * .5))) for c in avg)
 
 
 def work(w):
     id, title, kind, section, text, links = w[:6]
-    p = plate(id, w[6] if len(w) > 6 else f"images/cards/{id}.jpg")
-    tags = section + (" essays" if kind == "Essay" else "")
-    if p:
-        src, pw, ph, tint = p
-        face = f'<img src="{src}" width="{pw}" height="{ph}" alt="" draggable="false">'
+    cover = f"images/covers/{id}"
+    if os.path.isdir(cover):                     # designed cover, with layers that float when it is in front
+        src = cover + "/flat.webp"
+        n = len([f for f in os.listdir(cover) if f[0].isdigit()])
+        layers = f' data-layers="{n}" data-motion="{MOTION.get(id, "drift")}"'
     else:
-        pw, ph, tint = 1000, 640, "rgb(241 241 241)"
-        face = f'<span class="type">{escape(title)}</span>'
+        src, layers = square(id, w[6] if len(w) > 6 else f"images/cards/{id}.jpg"), ""
+    soon = id in IN_THE_WORKS
+    tag = '<span class="tag">In the works</span>' if soon else ""
     a = "".join(f'<a href="{escape(u)}" target="_blank" rel="noopener">{escape(l)}</a>' for l, u in links)
     body = f"<p>{escape(text)}</p>" if text else ""
-    return f"""      <li class="work" id="work-{id}" data-id="{id}" data-tags="{tags}" data-ratio="{pw / ph:.4f}" data-tint="{tint}">
-        <a class="plate" href="#{id}" aria-label="{escape(title)}, {escape(kind)}" draggable="false">{face}</a>
+    tags = section + (" essays" if kind == "Essay" else "")
+    return f"""      <li class="work" id="work-{id}" data-id="{id}" data-tags="{tags}" data-tint="{tint(src)}"{layers}>
+        <a class="plate" href="#{id}" aria-label="{escape(title)}, {escape(kind)}{", in the works" if soon else ""}" draggable="false"><span class="face"><img src="{src}" width="720" height="720" alt="" draggable="false">{tag}</span></a>
         <div class="label" aria-hidden="true"><b>{escape(title)}</b><span>{escape(kind)}</span></div>
-        <div class="info"><h2>{escape(title)}</h2><p class="kind">{escape(kind)}</p>{body}<div class="links">{a}</div></div>
+        <div class="info"><h2>{escape(title)}</h2><p class="kind">{escape(kind)}{tag}</p>{body}<div class="links">{a}</div></div>
       </li>
 """
 
 
-def mosaic(src, cols):
-    info = sips("-g", "pixelWidth", "-g", "pixelHeight", src)
-    w, h = (int(re.search(k + r": (\d+)", info)[1]) for k in ("pixelWidth", "pixelHeight"))
-    rows = round(cols * h / w)
-    raw = bytes(c for row in pixels(src, cols, rows) for p in row for c in p)
-    with open("mosaic.js", "w") as f:
-        f.write("// Generated by build.py: the painting sampled down to one colour per character.\n"
-                f'window.MOSAIC={{cols:{cols},rows:{rows},data:"{base64.b64encode(raw).decode()}"}};\n')
+def grains(*ids):
+    """Small copies of the paintings, inlined so the About page can read their pixels even from a local file."""
+    out = []
+    with tempfile.TemporaryDirectory() as d:
+        for id in ids:
+            f = os.path.join(d, id + ".jpg")
+            sips("-s", "format", "jpeg", "-s", "formatOptions", 80, "-Z", 320, f"images/plates/{id}.jpg", "--out", f)
+            out.append(f'"data:image/jpeg;base64,{base64.b64encode(open(f, "rb").read()).decode()}"')
+    with open("paintings.js", "w") as f:
+        f.write("// Generated by build.py from images/plates\nwindow.PAINTINGS=[%s];\n" % ",".join(out))
 
 
 if __name__ == "__main__":
@@ -182,13 +208,10 @@ if __name__ == "__main__":
     for k, u in ME.items():
         html = html.replace("{{%s}}" % k, u)
     open("index.html", "w").write(html)
-    mosaic("images/plates/racer.jpg", 96)
+    grains("racer", "belly")
     # Old section addresses keep working
     for old, new in [("finance", "finance"), ("comp-sci", "comp-sci"), ("creative", "creative"), ("misc", "about")]:
         open(f"{old}.html", "w").write(
             f'<!DOCTYPE html><meta charset="utf-8"><title>Vishnu Krishnamurthy</title>'
             f'<meta http-equiv="refresh" content="0; url=index.html#{new}"><a href="index.html#{new}">Continue</a>\n')
     print(f"built index.html with {len(WORKS)} works")
-    for w in WORKS:
-        if len(w) < 7 and not os.path.exists(f"images/cards/{w[0]}.jpg"):
-            print(f"  no picture yet: images/cards/{w[0]}.jpg")
