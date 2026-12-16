@@ -1,22 +1,21 @@
-/* About: the two paintings as loose grains of colour. Grains part around the pointer, a press sends a
-   shockwave through them, and swapping paintings makes the same grains travel to their place in the other one.
+/* About: a painting as loose grains of colour, filling half the page. Grains part around the pointer, a press
+   sends a shockwave through them, and every so often a breeze crosses on its own.
    Each grain is a point drawn by WebGL and moved here on a spring. */
 window.grain = (() => {
-  const $ = s => document.querySelector(s), cv = $('.about canvas'), frame = $('.frame'), piece = $('.piece'), button = $('.swap');
-  const NAMES = [['Racer', '2023'], ['Belly', '2022']], calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const $ = s => document.querySelector(s), cv = $('.about canvas'), frame = $('.frame');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const gl = cv.getContext('webgl', { alpha: true, antialias: false, powerPreference: 'low-power' });
-  let N = 0, n = 0, cell, dpr, side, left, topY, on = false, running = false, last = 0, which = 0, ready = null, pics = [];
+  let cols = 0, rows = 0, n = 0, cell, dpr, side, wide, tall, left, topY, on = false, running = false, last = 0, ready = null, pic = null, breeze;
   let pos, vel, home, col, goal, size, give, wait, buf = {}, loc = {}, waves = [], clock = 0;
   const hand = { x: -1e4, y: -1e4, vx: 0, vy: 0, in: false };
 
-  const load = () => ready = ready || Promise.all(window.PAINTINGS.map(src => {
-    const im = new Image(); im.src = src; return im.decode().then(() => im);
-  })).then(p => { pics = p; });
+  const load = () => ready = ready || (() => { const im = new Image(); im.src = window.PAINTING; return im.decode().then(() => { pic = im; }); })();
+  const crop = () => { const k = Math.max(wide / pic.width, tall / pic.height), w = wide / k, h = tall / k; return [(pic.width - w) / 2, (pic.height - h) * .55, w, h]; };
 
-  function colours(im) {
-    const c = document.createElement('canvas'); c.width = c.height = N;
-    const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, N, N);
-    return g.getImageData(0, 0, N, N).data;
+  function colours() {
+    const c = document.createElement('canvas'); c.width = cols; c.height = rows;
+    const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(pic, ...crop(), 0, 0, cols, rows);
+    return g.getImageData(0, 0, cols, rows).data;
   }
   function shader(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
   function setup() {
@@ -30,42 +29,46 @@ window.grain = (() => {
   }
   const send = (a, data, k) => { gl.bindBuffer(gl.ARRAY_BUFFER, buf[a]); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW); gl.vertexAttribPointer(loc[a], k, gl.FLOAT, false, 0, 0); };
 
-  function place(data, order) {                       // give every grain a cell and that cell's colour
+  function place(data) {                       // give every grain a cell and that cell's colour
     for (let i = 0; i < n; i++) {
-      const q = order ? order[i] : i, x = q % N, y = (q / N) | 0, j = 1 + (give[i] - 1) * .22;      // a little unevenness, like pigment
+      const q = i, x = q % cols, y = (q / cols) | 0, j = 1 + (give[i] - 1) * .22;      // a little unevenness, like pigment
       home[i * 2] = left + (x + .5) * cell; home[i * 2 + 1] = topY + (y + .5) * cell;
       for (let k = 0; k < 3; k++) goal[i * 3 + k] = Math.min(1, data[q * 4 + k] / 255 * j);
     }
   }
 
   function size_() {
-    if (!on || !pics.length) return;
+    if (!on || !pic) return;
     const box = cv.getBoundingClientRect(), f = frame.getBoundingClientRect();
     dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(box.width * dpr); cv.height = Math.round(box.height * dpr);
-    side = f.width * dpr; N = Math.round(f.width / (f.width < 420 ? 2.9 : 3.9)); n = N * N; cell = side / N;
+    wide = f.width * dpr; tall = f.height * dpr; side = Math.min(wide, tall);
+    const grain = Math.max(f.width < 500 ? 2.9 : 3.9, Math.sqrt(f.width * f.height / 58000));       // never more than 58,000 grains
+    cols = Math.round(f.width / grain); cell = wide / cols; rows = Math.ceil(tall / cell); n = cols * rows;
     left = (f.left - box.left) * dpr; topY = (f.top - box.top) * dpr;
     pos = new Float32Array(n * 2); vel = new Float32Array(n * 2); home = new Float32Array(n * 2);
     col = new Float32Array(n * 3); goal = new Float32Array(n * 3); size = new Float32Array(n); give = new Float32Array(n); wait = new Float32Array(n);
     for (let i = 0; i < n; i++) give[i] = .6 + Math.random() * .8;
-    place(colours(pics[which])); col.set(goal); pos.set(home); waves = [];
+    place(colours()); col.set(goal); pos.set(home); waves = [];
     if (gl) { gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(loc.r, cv.width, cv.height); }
   }
 
-  function scatter() {                                // a loose cloud, about to come together
+  function scatter() {                                // blown in from the right edge, row by row
     for (let i = 0; i < n; i++) {
-      const a = Math.random() * 6.283, r = side * Math.sqrt(Math.random()) * .66;
-      pos[i * 2] = left + side / 2 + Math.cos(a) * r; pos[i * 2 + 1] = topY + side / 2 + Math.sin(a) * r;
-      vel[i * 2] = -Math.sin(a) * r * 2.4; vel[i * 2 + 1] = Math.cos(a) * r * 2.4;
-      wait[i] = clock + Math.random() * .22;
+      const u = Math.random();
+      pos[i * 2] = home[i * 2] + wide * (.35 + u * .9); pos[i * 2 + 1] = home[i * 2 + 1] + (Math.random() - .5) * tall * .7;
+      vel[i * 2] = -wide * (.4 + u); vel[i * 2 + 1] = (Math.random() - .5) * tall * 1.6;
+      wait[i] = clock + (home[i * 2 + 1] - topY) / tall * .3 + Math.random() * .16;
     }
   }
+  // A gust: a band of push that travels across the picture
+  function gust() { if (on && !hand.in && !document.hidden && n) { waves.push({ x: left - side * .9, y: topY + tall * Math.random(), r: side * .7, soft: .32 }); wake(); } }
 
   function tick(t) {
     if (!on) { running = false; return; }
     const dt = Math.min(.03, (t - last) / 1000 || .016); last = t; clock += dt;
     const R = side * .13, R2 = R * R, drag = Math.exp(-dt * 12), push = hand.in ? 26000 * dpr : 0;
     hand.vx *= drag; hand.vy *= drag;
-    waves = waves.filter(w => (w.r += side * 1.9 * dt) < side * 1.5);
+    waves = waves.filter(w => (w.r += side * (w.soft ? 1.1 : 1.9) * dt) < side * 2.6);
     let busy = waves.length > 0 || hand.in;
     for (let i = 0, a = 0; i < n; i++, a += 2) {
       const x = pos[a], y = pos[a + 1], g = give[i];
@@ -78,7 +81,7 @@ window.grain = (() => {
       }
       for (const w of waves) {
         const dx = x - w.x, dy = y - w.y, d = Math.sqrt(dx * dx + dy * dy) || 1, gap = w.r - d;
-        if (gap > 0 && gap < side * .09) { const e = 19000 * dpr * g * g * dt * Math.exp(-d / (side * .42)) / d; vx += dx * e - dy * e * .35; vy += dy * e + dx * e * .35; }
+        if (gap > 0 && gap < side * .09) { const e = 19000 * dpr * g * g * dt * (w.soft || Math.exp(-d / (side * .42))) / d; vx += dx * e - dy * e * .35; vy += dy * e + dx * e * .35; }
       }
       vx *= f; vy *= f;
       vel[a] = vx; vel[a + 1] = vy; pos[a] = x + vx * dt; pos[a + 1] = y + vy * dt;
@@ -90,47 +93,32 @@ window.grain = (() => {
     paint(); running = busy; if (busy) requestAnimationFrame(tick);
   }
   function paint() {
-    if (!gl) { const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(pics[which], left, topY, side, side); return; }
+    if (!gl) { const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(pic, ...crop(), left, topY, wide, tall); return; }
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); send('p', pos, 2); send('c', col, 3); send('s', size, 1); gl.drawArrays(gl.POINTS, 0, n);
   }
   function rest() { pos.set(home); col.set(goal); vel.fill(0); size.fill(Math.ceil(cell) + .5); paint(); }
-  function wake() { if (!pics.length || !on || !n) return; if (!gl || calm.matches) return rest(); if (!running) { running = true; last = performance.now(); requestAnimationFrame(tick); } }
-
-  function swap() {
-    which = 1 - which;
-    piece.textContent = NAMES[which].join(', '); button.textContent = 'Show ' + NAMES[1 - which][0];
-    if (!n) return;
-    // Dark grains go to dark places and bright ones to bright, so the paint itself seems to move
-    const data = colours(pics[which]), lum = new Float32Array(n), want = new Float32Array(n);
-    for (let i = 0; i < n; i++) { lum[i] = goal[i * 3] * .5 + goal[i * 3 + 1] * .3 - goal[i * 3 + 2] * .3 + give[i] * .02; want[i] = (data[i * 4] * .5 + data[i * 4 + 1] * .3 - data[i * 4 + 2] * .3) / 255 + Math.random() * .016; }
-    const from = Array.from(lum.keys()).sort((a, b) => lum[a] - lum[b]), to = Array.from(want.keys()).sort((a, b) => want[a] - want[b]), order = new Uint32Array(n);
-    for (let i = 0; i < n; i++) order[from[i]] = to[i];
-    place(data, order);
-    for (let i = 0; i < n; i++) { wait[i] = clock + (pos[i * 2 + 1] - topY) / side * .35 + Math.random() * .15; vel[i * 2] += (Math.random() - .5) * 500 * dpr; vel[i * 2 + 1] -= Math.random() * 420 * dpr; }
-    wake();
-  }
+  function wake() { if (!pic || !on || !n) return; if (!gl || calm.matches) return rest(); if (!running) { running = true; last = performance.now(); requestAnimationFrame(tick); } }
 
   const about = $('.about');
   const spot = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) * dpr, (e.clientY - b.top) * dpr]; };
   about.addEventListener('pointermove', e => {
     if (!n) return; const [x, y] = spot(e);
     if (hand.in) { hand.vx += (x - hand.x) * 6; hand.vy += (y - hand.y) * 6; }
-    hand.x = x; hand.y = y; hand.in = !e.target.closest('a, button') && x > left - side * .05 && x < left + side * 1.05 && y > topY - side * .05 && y < topY + side * 1.02; wake();
+    hand.x = x; hand.y = y; hand.in = !e.target.closest('a, button') && x > left - side * .03 && y > topY && y < topY + tall; wake();
   });
   const leave = () => { hand.in = false; wake(); };
   about.addEventListener('pointerleave', leave); about.addEventListener('pointercancel', leave);
   about.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') leave(); });
   about.addEventListener('pointerdown', e => {
     if (!n || e.target.closest('a, button')) return; const [x, y] = spot(e);
-    if (x < left || x > left + side || y < topY || y > topY + side) return;
+    if (x < left || y < topY || y > topY + tall) return;
     waves.push({ x, y, r: 0 }); wake();
   });
-  button.addEventListener('click', swap);
   if (gl) setup();
 
   return {
     size() { size_(); wake(); },
-    stop() { on = false; hand.in = false; },
-    start() { if (on) return; on = true; load().then(() => { if (!on) return; size_(); if (gl && !calm.matches) scatter(); wake(); }); },
+    stop() { on = false; hand.in = false; clearInterval(breeze); },
+    start() { if (on) return; on = true; load().then(() => { if (!on) return; size_(); if (gl && !calm.matches) scatter(); wake(); clearInterval(breeze); if (!calm.matches) breeze = setInterval(gust, 6500); }); },
   };
 })();

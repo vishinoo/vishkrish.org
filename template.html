@@ -28,6 +28,7 @@
   </header>
 
   <main>
+    <div class="scene" aria-hidden="true"><canvas></canvas></div>
     <div class="stage" aria-label="Work">
       <ul class="works">
 {{works}}      </ul>
@@ -40,9 +41,8 @@
 
     <section class="about" aria-labelledby="about-title">
       <figure>
-        <canvas role="img" aria-label="Two paintings by Vishnu, drawn in loose grains of colour that scatter when touched"></canvas>
+        <canvas role="img" aria-label="A painting of an orange figure with its back turned, pulling a rope across a giant sleeping face, drawn in loose grains of colour that scatter when touched"></canvas>
         <div class="frame"></div>
-        <figcaption><span class="piece">Racer, 2023</span><button type="button" class="swap">Show Belly</button></figcaption>
       </figure>
       <div class="about-text">
         <h2 id="about-title">I like building things people use, then writing about why they matter.</h2>
@@ -78,7 +78,9 @@
     </ul>
   </div>
 
-  <script src="paintings.js"></script>
+  <script src="scene-data.js"></script>
+  <script src="scenes.js"></script>
+  <script src="painting.js"></script>
   <script src="grain.js"></script>
   <script src="main.js"></script>
 </body>

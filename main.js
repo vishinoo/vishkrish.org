@@ -13,7 +13,7 @@
     el, id: el.dataset.id, tags: el.dataset.tags.split(' '), tint: el.dataset.tint,
     plate: $('.plate', el), face: $('.face', el), tag: $('.face .tag', el), label: $('.label', el),
     title: $('b', el).textContent, kind: $('.label span', el).textContent, cur: null, to: null, vel: {}, hold: 0, exit: null, flipped: false,
-    layers: +el.dataset.layers || 0, live: null,
+    layers: +el.dataset.layers || 0, live: null, scene: 'scene' in el.dataset,
   }));
 
   let W, H, small, view = 'tray', layout = 'tray', filter = 'all', shown = works, open = null;
@@ -28,6 +28,7 @@
     W = document.documentElement.clientWidth; H = innerHeight; small = W <= 800;
     const maxW = small ? W - 132 : W * .54, maxH = small ? H * .36 : H * .64;
     const n = Math.round(Math.min(maxW, maxH));
+    window.scene.size();
     for (const w of works) {
       w.w = w.h = n;
       Object.assign(w.plate.style, { width: n + 'px', height: n + 'px', margin: `${-n / 2}px 0 0 ${-n / 2}px` });
@@ -69,11 +70,20 @@
   const deckPose = (w, i) => ({ x: 0, y: -H * (small ? .04 : .07), z: 90 - i * 7, rx: -15, ry: 56, s: (small ? W * .38 : Math.min(W * .155, (H - 300) * .38)) / w.w, o: 1 });
 
   function focusPose(w, i) {
-    if (w === open) return { x: small ? 0 : -W * .5 + Math.min(32, W * .022) + W * .27, y: small ? -H * .5 + 78 + w.h / 2 : -H * .045, z: 2, rx: tiltY * -4, ry: tiltX * 5, s: w === pressed ? .975 : 1, o: 1 };
-    const d = wrap(i - shown.indexOf(open), shown.length), step = small ? 50 : 64;
-    const s = Math.min((step - 10) / w.w, (small ? 38 : 46) / w.h) * (w === hover ? 1.18 : 1);
-    const far = Math.abs(d * step) > W / 2 - step * .5;
-    return { x: d * step, y: H / 2 - (small ? 44 : 58), z: 0, rx: 0, ry: 0, s, o: far ? 0 : 1 };
+    if (w === open) {
+      const k = w.scene ? window.scene.side : small ? Math.min(W * .62, H * .34) : Math.min(W * .34, H * .6);
+      return { x: small ? 0 : -W / 4, y: small ? H * (.23 - .5) : 0, z: 2, rx: w.scene ? 0 : tiltY * -5, ry: w.scene ? 0 : tiltX * 7, s: k / w.w * (w === pressed ? .975 : 1), o: 1 };
+    }
+    const d = wrap(i - shown.indexOf(open), shown.length), step = small ? 50 : 60, wide = small ? W : W / 2;
+    const s = (small ? 40 : 48) / w.w * (w === hover ? 1.22 : 1);
+    const far = Math.abs(d * step) > wide / 2 - step * .5;
+    return { x: d * step + (small ? 0 : W / 4), y: H / 2 - (small ? 44 : 58), z: 0, rx: 0, ry: 0, s, o: far ? 0 : 1 };
+  }
+
+  // Where a pose lands on the page, for the colour to pour back into
+  function project(p, w) {
+    const f = 1500 / (1500 - p.z), x = W / 2 + p.x * f, y = H * .42 + (H * .08 + p.y) * f, r = w.w * p.s * f / 2;
+    return { left: x - r, right: x + r, top: y - r, bottom: y + r };
   }
 
   function pose(w) {
@@ -104,6 +114,7 @@
     const scroll = view === 'grid' ? scrollY : 0, still = calm.matches;
     let moving = false;
     if (t > settle) om += (13 - om) * Math.min(1, dt * 4);
+    if (view === 'focus') window.scene.lean(tiltX, tiltY, (tx + 1) / 2 * W, (ty + 1) / 2 * H);
     tiltX += (tx - tiltX) * (1 - Math.exp(-dt * 7)); tiltY += (ty - tiltY) * (1 - Math.exp(-dt * 7));
     if (Math.abs(tx - tiltX) + Math.abs(ty - tiltY) > .004) moving = true;
     const decay = Math.exp(-om * dt);
@@ -139,7 +150,7 @@
   let liveTimer;
   function enliven() {
     clearTimeout(liveTimer);
-    const want = view === 'focus' ? open : view === 'tray' && !gathered ? at(rot) : view === 'grid' ? hover : null;
+    const want = view === 'tray' && !gathered ? at(rot) : view === 'grid' ? hover : null;
     works.forEach(w => { if (w.live && w !== want) { const l = w.live; w.live = null; l.classList.remove('on'); setTimeout(() => l.remove(), 500); } });
     if (!want || !want.layers || want.live) return;
     liveTimer = setTimeout(() => {
@@ -178,6 +189,8 @@
     const p = $('.pill', group), first = !p.style.width;
     if (!el) return;
     if (first) p.style.transition = 'none';
+    if (!first && !calm.matches && p.dataset.at !== String(el.offsetLeft)) p.animate([{ scale: '1 1' }, { scale: '1.06 .78', offset: .35 }, { scale: '.98 1.08', offset: .7 }, { scale: '1 1' }], { duration: 560, easing: 'ease-out' });
+    p.dataset.at = el.offsetLeft;
     p.style.width = el.offsetWidth + 'px'; p.style.transform = `translateX(${el.offsetLeft}px)`;
     if (first) { p.offsetWidth; p.style.transition = ''; }
     group.scrollTo({ left: el.offsetLeft - (group.clientWidth - el.offsetWidth) / 2, behavior: calm.matches ? 'auto' : 'smooth' });
@@ -229,6 +242,7 @@
     $$('[data-layout]').forEach(b => b.setAttribute('aria-pressed', b.dataset.layout === layout));
     $$('[data-filter]').forEach(a => a.toggleAttribute('aria-current', a.dataset.filter === filter));
     $$('[data-nav]').forEach(a => a.toggleAttribute('aria-current', (a.dataset.nav === 'about') === (v === 'about')));
+    $('.bar').dataset.section = filter;
     $('.close').href = '#' + filter;
     v === 'about' ? window.grain.start() : window.grain.stop();
     pills(); caption(); enliven(); wake();
@@ -255,22 +269,27 @@
       if (!shown.includes(w)) setFilter('all');
       const dir = was ? Math.sign(wrap(shown.indexOf(w) - shown.indexOf(was), shown.length)) || 1 : 1;
       open = w; rot = shown.indexOf(w); write(w, dir);
+      works.forEach(p => p.el.classList.toggle('away', p === w && w.scene));
       if (was) {
+        window.scene.swap(w.el, dir);
         release((p, i) => p === w || p === was ? 0 : 30 + fromFront(p, i) * 8, 9);
         if (!calm.matches) { w.vel.z = 900; w.vel.ry = -160 * dir; }
       }
+      else window.scene.open(w.el, w.plate.getBoundingClientRect());
       body.style.backgroundColor = w.el.dataset.tint;
       document.title = `${w.title}, Vishnu Krishnamurthy`;
       setView('focus');
       if (!was) detail.focus({ preventScroll: true });
       return;
     }
+    if (was) works.forEach(p => p.el.classList.remove('away'));
     open = null; body.style.backgroundColor = ''; document.title = 'Vishnu Krishnamurthy';
-    if (h === 'about') return setView('about');
+    if (h === 'about') { window.scene.close(); return setView('about'); }
     const f = SECTIONS.includes(h) ? h : 'all';
     if (view === 'about' || view === 'focus') setView(layout);
     if (f !== filter) setFilter(f);
     setView(layout);
+    if (was) window.scene.close(!shown.includes(was) ? null : layout === 'tray' ? project({ ...trayPose(was, shown.indexOf(was)) }, was) : project({ ...was.grid, z: 0 }, was));
     if (was && shown.includes(was)) was.plate.focus({ preventScroll: true, focusVisible: false });
   }
   const swap = w => { history.replaceState(null, '', '#' + w.id); route(); };
@@ -294,6 +313,7 @@
   stage.addEventListener('pointerdown', e => {
     dragged = false;
     const on = e.target.closest('.work');
+    if (view === 'focus' && !e.button) window.scene.poke(e.clientX, e.clientY);
     if (on && !e.button) { pressed = works.find(w => w.el === on); wake(); }
     if (e.button || view === 'grid') return;
     drag = { x: e.clientX, rot, id: e.pointerId, v: 0, t: e.timeStamp, px: e.clientX };
@@ -340,6 +360,19 @@
   addEventListener('hashchange', route);
   addEventListener('scroll', wake, { passive: true });
   addEventListener('resize', () => { measure(); pills(); window.grain.size(); wake(); });
+
+  /* ---------- Bubbles: light follows the pointer across them, and a press spreads from where it landed ---------- */
+  const BUBBLES = '.links a, .filters a, .views button, .copy, .contact li a, .close';
+  addEventListener('pointermove', e => {
+    const b = e.target.closest && e.target.closest(BUBBLES); if (!b) return;
+    const r = b.getBoundingClientRect(); b.style.setProperty('--px', e.clientX - r.left + 'px'); b.style.setProperty('--py', e.clientY - r.top + 'px');
+  }, { passive: true });
+  addEventListener('pointerdown', e => {
+    const b = e.target.closest(BUBBLES); if (!b || calm.matches) return;
+    const r = b.getBoundingClientRect(), i = document.createElement('i'), n = Math.max(r.width, r.height) * 2.4;
+    i.className = 'splash'; Object.assign(i.style, { width: n + 'px', height: n + 'px', left: e.clientX - r.left - n / 2 + 'px', top: e.clientY - r.top - n / 2 + 'px' });
+    b.append(i); i.animate([{ transform: 'scale(0)', opacity: .55 }, { transform: 'scale(1)', opacity: 0 }], { duration: 650, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => i.remove();
+  });
 
   /* ---------- Contact: opens out of whichever button was pressed ---------- */
   const contact = $('.contact'), copy = $('.copy'), state = $('.state');

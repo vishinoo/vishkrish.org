@@ -3,6 +3,7 @@
      Render with: node tools/covers/render.js [id ...]   (needs playwright-core, Chrome and cwebp) -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500&family=Plus+Jakarta+Sans:wght@700;800&family=Instrument+Serif:ital@0;1&family=Archivo:wdth,wght@100..125,400..800&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Montserrat:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=block" rel="stylesheet">
 <style>
+.mark .bg{background:none!important}.mark .art{display:none}
 *{box-sizing:border-box;margin:0}body{background:transparent;-webkit-font-smoothing:antialiased}
 .cover{position:relative;width:1200px;height:1200px;overflow:hidden;margin-bottom:20px}
 .bg,.ly{position:absolute;inset:0}.bg *,.ly>*,.abs>*{position:absolute}
@@ -11,8 +12,11 @@
 .lite{box-shadow:0 50px 80px -30px rgb(30 35 60/.35),0 0 0 1.5px rgb(20 25 40/.08)}
 </style>
 
+<!-- turns a white-on-black logo into white on nothing -->
+<svg width="0" height="0" style="position:absolute"><filter id="lift"><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1 0 0 0 0"/></filter></svg>
+
 <section class="cover" id="grove">
-  <div class="bg"><img src="src/grove-sky.png" style="inset:0;width:1200px;height:1200px;transform:scale(1.25) rotate(180deg);filter:brightness(1.35) saturate(1.1)">
+  <div class="bg"><img class="art" src="src/grove-sky.png" style="inset:0;width:1200px;height:1200px;transform:scale(1.25) rotate(180deg);filter:brightness(1.35) saturate(1.1)">
     <img src="src/grove-glyph.png" style="left:553px;top:120px;width:94px">
     <div class="c" style="top:236px;color:#fff;font:300 210px/1 Inter;letter-spacing:-.055em">Grove</div></div>
   <div class="ly"><img src="src/grove-glasses.png" style="left:120px;top:500px;width:900px;filter:drop-shadow(0 60px 40px rgb(0 15 22/.5))"></div>
@@ -51,7 +55,7 @@
 </section>
 
 <section class="cover" id="modelcraft">
-  <div class="bg" style="background:#13233f"><div style="inset:0;background:repeating-linear-gradient(0deg,#ffffff12 0 2px,transparent 2px 100px),repeating-linear-gradient(90deg,#ffffff12 0 2px,transparent 2px 200px)"></div>
+  <div class="bg" style="background:#13233f"><div class="art" style="inset:0;background:repeating-linear-gradient(0deg,#ffffff12 0 2px,transparent 2px 100px),repeating-linear-gradient(90deg,#ffffff12 0 2px,transparent 2px 200px)"></div>
     <div class="c" style="top:190px;color:#fff;font:800 138px/1 Archivo;font-stretch:125%;letter-spacing:-.045em"><span style="position:static;color:#ffc83d">=</span>Modelcraft</div></div>
   <div class="ly"><div class="sheet" style="left:140px;top:470px"><i>Revenue</i><b>120.0</b><b>138.0</b><b>158.7</b><i>EBITDA</i><b>30.0</b><b>34.5</b><b>39.7</b><i>Margin</i><b>25%</b><b>25%</b><b>25%</b><i>Net debt</i><b>90.0</b><b>62.0</b><b>31.0</b></div></div>
   <div class="ly"><div style="left:560px;top:930px;padding:34px 44px;background:#fff0a1;border:5px solid #dcbf3c;font:500 58px/1 'IBM Plex Mono';color:#1544d8;box-shadow:0 40px 60px -20px #000a">=C4*(1+$B$2)</div></div>
@@ -59,7 +63,7 @@
 </section>
 
 <section class="cover" id="miseo">
-  <div class="bg"><div style="inset:0;background:url(../../images/cards/miseo.jpg) 62% 50%/cover"></div><div style="inset:0;background:linear-gradient(transparent 45%,rgb(17 12 10/.8))"></div>
+  <div class="bg"><div class="art" style="inset:0;background:url(../../images/cards/miseo.jpg) 62% 50%/cover"></div><div class="art" style="inset:0;background:linear-gradient(transparent 45%,rgb(17 12 10/.8))"></div>
     <div style="left:300px;bottom:108px;color:#fff;font:600 170px/1 Geist;letter-spacing:-.055em">Miseo</div></div>
   <div class="ly"><img src="src/miseo.png" style="left:88px;bottom:104px;width:176px;border-radius:40px;box-shadow:0 30px 50px -10px #000a"></div>
 </section>
@@ -75,7 +79,7 @@
 </section>
 
 <section class="cover" id="panoptes-ems">
-  <div class="bg" style="background:radial-gradient(60% 50% at 50% 100%,#54191a,transparent),#040506"><img src="src/argus.png" style="left:520px;top:80px;width:160px">
+  <div class="bg" style="background:radial-gradient(60% 50% at 50% 100%,#54191a,transparent),#040506"><img src="src/argus.png" style="left:520px;top:80px;width:160px;filter:url(#lift)">
     <div class="c" style="top:268px;color:#f2f4f6;font:600 140px/1 Archivo;letter-spacing:-.04em">Panoptes</div></div>
   <div class="ly"><div class="shot" style="left:90px;top:450px;width:980px;height:490px;background-image:url(../../images/cards/panoptes-ems.jpg);background-size:2730px;background-position:-766px -504px"></div></div>
   <div class="ly"><div class="shot" style="left:530px;top:770px;width:590px;height:344px;background-image:url(../../images/cards/panoptes-ems.jpg);background-size:1908px;background-position:-1290px -281px"></div></div>
