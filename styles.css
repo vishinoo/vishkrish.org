@@ -67,6 +67,7 @@ body[data-tone="dark"] .me, body[data-tone="dark"] .me span { color: #fff; }
 /* Layers of the cover in front: each drifts at its own pace and leans away from the pointer */
 .live { position: absolute; inset: 0; opacity: 0; transition: opacity .45s; }
 .live.on { opacity: 1; }
+.live video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .live img { position: absolute; inset: 0; translate: calc(var(--mx, 0) * var(--i) * -.9%) calc(var(--my, 0) * var(--i) * -.7%); }
 .live.on img:not(:first-child) { animation: drift calc(5.5s + var(--i) * 1.3s) ease-in-out infinite; }
 .live.object.on img:not(:first-child) { animation-name: hang; }
@@ -245,17 +246,69 @@ body[data-view="focus"] .close { opacity: 1; visibility: visible; }
 .chart path { fill: none; stroke: #5ac88e; stroke-width: 3; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-dasharray: 1; animation: draw 1.9s cubic-bezier(.5, 0, .2, 1) .35s both; filter: drop-shadow(0 0 10px #5ac88e); }
 @keyframes draw { from { stroke-dashoffset: 1; } }
 
-.formula { padding: 2.7cqw 3.4cqw; background: #fff0a1; border: .42cqw solid #dcbf3c; font: 500 4.8cqw/1.1 "IBM Plex Mono", monospace; color: #1544d8; white-space: nowrap; box-shadow: 0 3.4cqw 5cqw -1.6cqw #000a; }
-.formula i { display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -.12em; background: currentColor; animation: blink 1s steps(2) infinite; }
-.formula.done { color: #14171c; text-align: right; }
-.formula.done i { display: none; }
+@font-face { font-family: "Press Start 2P"; src: url(fonts/press-start-2p.woff2) format("woff2"); font-display: swap; }
+.seat i { display: block; aspect-ratio: 4 / 3; background-size: 400% 100%; image-rendering: pixelated; }
+.desk { height: 200cqw; background: #d8cfb2; border-top: 1cqw solid #0b0a10; box-shadow: inset 0 1.6cqw 0 #f4eed8; }
+.seat.foe i { transform: scaleX(-1); }
+.pixel { padding: 2.8cqw 0; background: #fffdf5; border: .7cqw solid #0b0a10; box-shadow: 1.2cqw 1.2cqw 0 #0b0a10; font: 400 3.7cqw/1.2 "Press Start 2P", monospace; color: #1a46c8; text-align: center; white-space: nowrap; }
+.pixel i { display: inline-block; width: .6em; height: 1em; margin-left: .2em; vertical-align: -.1em; background: currentColor; animation: blink 1s steps(2) infinite; }
+.pixel.done { color: #1b7038; background: #d5f0cf; }
+.pixel.done i { display: none; }
 @keyframes blink { to { opacity: 0; } }
 
 .clip > div { aspect-ratio: 9 / 15; border-radius: 3cqw; overflow: hidden; position: relative; box-shadow: 0 5cqw 6cqw -2.5cqw #000b, 0 0 0 1px #ffffff2e; animation: drift calc(5.5s + var(--i) * 1s) ease-in-out 1.5s infinite; }
-.clip u { position: absolute; inset: 0; background: url(images/cards/miseo.jpg) 50% 50% / auto 118%; animation: pan calc(7s + var(--i) * 2s) ease-in-out infinite alternate; }
+.clip video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.clip em { position: absolute; left: 8%; right: 8%; bottom: 9%; font: 500 max(11px, 2.7cqw)/1.2 Inter, sans-serif; color: #fff; text-shadow: 0 1px 8px #000a; }
+.cookery { z-index: 0; animation: none; }
+.cookery video { position: absolute; width: var(--w); height: var(--h); left: calc((var(--w) - var(--side)) / -2); top: calc((var(--h) - var(--side)) / -2); object-fit: cover; filter: brightness(.5) saturate(1.2); animation: enter 1s both; }
 .clip b { position: absolute; left: 8%; bottom: 5%; width: 84%; height: 3px; border-radius: 3px; background: #fff; transform-origin: 0 50%; animation: play calc(5s + var(--i) * 1.6s) linear 1s infinite both; }
-@keyframes pan { to { transform: scale(1.16) translateX(-4%); } }
 @keyframes play { from { transform: scaleX(0); } }
+
+/* Essays and paintings take the whole side */
+.photo { position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); overflow: hidden; }
+.photo :is(img, video) {
+  position: absolute; inset: -3%; width: 106%; height: 106%; object-fit: cover; object-position: var(--at) 50%;
+  translate: calc(var(--mx, 0) * -10px) calc(var(--my, 0) * -8px); animation: settle 1.5s var(--ease) both, roam 22s ease-in-out 1.5s infinite alternate;
+}
+.photo.film video { animation: settle 1.5s var(--ease) both; }
+@keyframes settle { from { transform: scale(1.28); } }
+@keyframes roam { to { transform: scale(1.12) translate(1.5%, -2%); } }
+.drop { position: absolute; width: 520px; height: 520px; margin: -260px; border-radius: 50%; border: 2px solid rgb(255 255 255 / .8); box-shadow: inset 0 0 60px rgb(255 255 255 / .5); animation: drop .9s cubic-bezier(.1, .6, .3, 1) both; }
+@keyframes drop { from { transform: scale(.04); } to { opacity: 0; } }
+
+/* Oddity's two floors, seen from the stands */
+.floor { position: absolute; z-index: 0; width: var(--w); height: var(--h); left: calc((var(--w) - var(--side)) / -2); top: calc((var(--h) - var(--side)) / -2); perspective: 900px; }
+.scene .floor svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #ffe9cf; stroke-width: 3; opacity: .5; transform: rotateX(26deg) scale(1.22) translateY(-2%); }
+.floor :is(path, circle) { stroke-dasharray: 1; animation: draw 1.5s cubic-bezier(.5, 0, .2, 1) calc(.25s + var(--i, 0) * .11s) both; }
+.floor .rim { stroke: #ff6a2b; stroke-width: 4; }
+.floor .red { stroke: #ff6672; }
+.floor .blue { stroke: #79b0ff; }
+.floor .dot { fill: #ff6672; stroke: none; }
+.score-card img { display: block; width: 100%; border-radius: 2cqw; box-shadow: 0 5cqw 7cqw -2.5cqw #000b; }
+.ball { aspect-ratio: 1; animation-timing-function: cubic-bezier(.5, 0, .9, .6); animation-duration: .6s; }
+.ball > div { animation: bounce .62s cubic-bezier(.2, .6, .5, 1) 1.2s infinite alternate; }
+.ball svg { display: block; animation: roll 5s linear infinite; }
+.ball u { position: absolute; left: 12%; right: 12%; bottom: -7%; height: 12%; border-radius: 50%; background: #0009; filter: blur(5px); animation: shade .62s cubic-bezier(.2, .6, .5, 1) 1.2s infinite alternate; }
+.ball { translate: 0; }
+@keyframes bounce { from { transform: scale(1.06, .93); } 14% { transform: none; } to { transform: translateY(-135%); } }
+@keyframes shade { to { transform: scale(.5); opacity: .35; } }
+@keyframes roll { to { transform: rotate(360deg); } }
+.puck i { position: absolute; width: 13cqw; height: 5cqw; border-radius: 50%; background: #0b0e12; box-shadow: 0 1.5cqw 0 #020304, 0 2.6cqw 2cqw #0007; animation: slide 2.6s cubic-bezier(.35, .1, .3, 1) .8s infinite alternate both; }
+@keyframes slide { from { left: -14cqw; top: 1cqw; } 50% { top: -5cqw; } to { left: 100cqw; top: 2cqw; } }
+.knob {
+  position: fixed; z-index: 4; left: 25vw; bottom: 34px; translate: -50% 0; display: flex; padding: 4px; border-radius: 999px; color: #fff;
+  background: rgb(10 10 12 / .42); backdrop-filter: blur(16px) saturate(1.5); -webkit-backdrop-filter: blur(16px) saturate(1.5); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .2); animation: arrive .7s var(--ease) .9s both; --dir: 1;
+}
+.knob[hidden] { display: none; }
+.knob i { position: absolute; left: 4px; top: 4px; width: 68px; height: 38px; border-radius: 999px; background: linear-gradient(100deg, var(--a), var(--b), var(--c), var(--a)) 0 0 / 300% 100%; box-shadow: inset 0 1px 0 rgb(255 255 255 / .35); animation: pour 6s linear infinite; transition: transform .5s cubic-bezier(.3, 1.35, .4, 1); }
+.knob[data-on="nhl"] i { transform: translateX(68px); }
+.knob button { position: relative; width: 68px; height: 38px; border-radius: 999px; font-weight: 500; opacity: .75; transition: opacity .2s, transform .25s var(--ease); }
+.knob button:is(:hover, [aria-pressed="true"]) { opacity: 1; }
+.knob button:active { transform: scale(.94); }
+.knob :focus-visible { outline-color: #fff; outline-offset: -3px; border-radius: 999px; }
+
+.suit { z-index: 0; font: var(--size)/1 "Apple Symbols", "Segoe UI Symbol", "DejaVu Sans", sans-serif; color: var(--c); opacity: .78; animation: fall calc(8s + var(--i) * .43s) linear calc(var(--i) * -1.7s) infinite; }
+@keyframes fall { from { transform: rotate(0); } 50% { transform: translate(5cqw, 110cqw) rotate(calc(var(--turn) / 2)); } to { transform: translate(-2cqw, 225cqw) rotate(var(--turn)); } }
 
 .score { display: grid; gap: 1.1cqw; padding: 3cqw; border-radius: 3cqw; background: #fffffff2; color: #16171a; font: 500 2.5cqw/1.2 "IBM Plex Mono", monospace; box-shadow: 0 4cqw 7cqw -2.5cqw rgb(60 50 30 / .5); }
 .score b { font: 400 9cqw/.9 "Instrument Serif", serif; }
@@ -347,6 +400,7 @@ body[data-view="about"] .top nav a:is(:hover, [aria-current], [aria-expanded]) {
   .detail p + p, .detail .kind + p { margin-top: 14px; }
   .links { margin-top: 18px; padding-bottom: 12px; }
   .close { top: calc(var(--edge) + 34px); }
+  .knob { left: 50vw; bottom: auto; top: calc(46vh - 60px); }
   body[data-tone="dark"] .top nav a { color: rgb(255 255 255 / .78); }
   body[data-tone="dark"] .top nav a[aria-current] { color: #fff; }
   .page { align-self: start; }

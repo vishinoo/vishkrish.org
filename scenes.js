@@ -5,7 +5,7 @@ window.scene = (() => {
   const root = document.querySelector('.scene'), cv = root.querySelector('canvas'), D = window.SCENE_DATA;
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const gl = cv.getContext('webgl', { antialias: false, powerPreference: 'low-power' });
-  const FLOW = 0, GLOW = 1, CURTAIN = 2, CELLS = 3, RINGS = 4, GLOBE = 5;
+  const FLOW = 0, GLOW = 1, CURTAIN = 2, CELLS = 3, RINGS = 4, GLOBE = 5, WOOD = 6, ICE = 7;
 
   /* ---------- Pieces ---------- */
   const node = (cls, html = '', css = {}) => {
@@ -34,6 +34,24 @@ window.scene = (() => {
       x, y, w, { '--x': 50 - x - w / 2 + 'cqw', '--y': 36 - y - w / 2 + 'cqw', '--wait': wait + 's' });
   }
   const times = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+  const film = src => `<video src="${src}.mp4" poster="${src}.jpg" muted loop playsinline preload="auto"></video>`;
+
+  // Oddity covers two leagues: a hardwood half court and a sheet of ice
+  const COURT = {
+    nba: { mood: WOOD, c: ['#140a05', '#8a4a1c', '#d98a45', '#8f3d12'], speed: 1, warp: 1 },
+    nhl: { mood: ICE, c: ['#081a2c', '#2b6b96', '#b9e0f0', '#1d4fa0'], speed: 1, warp: 1 },
+  };
+  const FLOOR = {
+    nba: `<svg viewBox="0 0 500 560" preserveAspectRatio="xMidYMid slice"><g><path d="M0 4H500M170 4V194H330V4M190 4V194M310 4V194"/><circle cx="250" cy="194" r="60"/><path d="M30 4V144A238 238 0 0 0 470 144V4M220 44H280M210 56a40 40 0 0 0 80 0"/><path d="M0 474H500M190 474a60 60 0 0 1 120 0"/></g><circle class="rim" cx="250" cy="56" r="9"/></svg>`,
+    nhl: `<svg viewBox="0 0 500 560" preserveAspectRatio="xMidYMid slice"><g class="red"><path d="M0 52H500"/><circle cx="120" cy="180" r="76"/><circle cx="380" cy="180" r="76"/><path d="M60 504H440" stroke-dasharray=".02 .02"/><circle cx="250" cy="560" r="80"/></g><g class="blue"><path d="M0 372H500" style="stroke-width:13"/><path d="M212 52a38 38 0 0 0 76 0"/></g><circle class="dot" cx="120" cy="180" r="6"/><circle class="dot" cx="380" cy="180" r="6"/></svg>`,
+  };
+  const floor = l => { const e = node('floor ' + l, FLOOR[l]); e.querySelectorAll('g path, g circle').forEach((p, i) => { p.setAttribute('pathLength', 1); p.style.setProperty('--i', i); }); return e; };
+  const league = l => [floor(l), ...(l === 'nba'
+    ? [layer('oddity', 1, { x: -100, r: -8, at: '32% 50%', z: 2 }), layer('oddity', 2, { x: 100, r: 8, at: '68% 77%', wait: .3, z: 3 }),
+      box('ball', '<div><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#e0742c"/><path d="M2 50H98M50 2V98M17 15C42 34 42 66 17 85M83 15C58 34 58 66 83 85" fill="none" stroke="#3a1606" stroke-width="3.4"/></svg></div><u></u>', 6, 78, 17, { '--wait': '.6s', '--y': '-120cqw', '--z': 5 })]
+    : [1, 2].map(i => box('score-card', `<div class="idle drift"><img src="images/covers/oddity/nhl-${i}.webp" alt=""></div>`, i === 1 ? 6.7 : 42.5, i === 1 ? 35 : 61.7, 50.8, { '--x': i === 1 ? '-100cqw' : '100cqw', '--wait': .1 + i * .1 + 's', '--z': i + 1 }))
+      .concat(box('puck', '<i></i>', 0, 92, 100, { '--wait': '.5s', '--z': 1 })))];
+
   let timers = [];
   const every = (ms, f) => { if (!calm.matches) timers.push(setInterval(f, ms)); };
   const after = (ms, f) => timers.push(setTimeout(f, calm.matches ? 0 : ms));
@@ -66,15 +84,25 @@ window.scene = (() => {
       box('chart', '<svg viewBox="0 0 400 200" preserveAspectRatio="none"><path pathLength="1" d="M0 172 28 160 52 168 84 138 108 146 140 112 164 126 196 92 222 104 250 70 276 84 308 48 336 60 366 24 400 8"/></svg>', -12, 22, 124),
       mark('tickr'), layer('tickr', 1, { x: 24, r: 14, s: .8, at: '25% 66%', wait: .5 }), layer('tickr', 2, { x: -24, r: -14, s: .8, at: '71% 66%', wait: .5 }),
       layer('tickr', 3, { y: 90, s: .9, at: '48% 62%', wait: .16 })] },
-    modelcraft: { mood: CELLS, c: ['#0b1830', '#1c3763', '#ffc83d', '#2c5ea8'], speed: 1, warp: 1, build: () => {
-      const f = box('formula', '<span></span><i></i>', 45, 76, 46, { '--x': '50cqw', '--wait': '.6s', '--z': 4 }), t = f.firstChild, text = '=C4*(1+$B$2)';
-      let n = 0; t.textContent = calm.matches ? text : '';
-      after(1100, () => every(95, () => { n = (n + 1) % 62; t.textContent = n < 36 ? text.slice(0, n) : '138.0'; f.classList.toggle('done', n >= 36); }));
-      return [mark('modelcraft'), layer('modelcraft', 1, { y: -95, r: 8, at: '50% 54%' }), f];
+    // Two analysts race the same sheet. First correct formula wins, then the next rival sits down
+    modelcraft: { mood: CELLS, c: ['#f7f3e8', '#efe7d2', '#f2b632', '#d8cfb2'], speed: 1, warp: 1, light: true, build: () => {
+      const foes = ['founder', 'oldmoney', 'research', 'banker', 'credit', 'fx', 'valuation', 'pe', 'fund'], text = '=NPV(B2,C4:G4)';
+      const seat = (cls, x, wait) => box('seat ' + cls, '<i></i>', x, 0, 47, { '--wait': wait + 's', '--z': 3, top: 'auto', bottom: 0 });
+      const you = seat('you', 2, .35), foe = seat('foe', 51, .5), f = box('pixel', '<span></span><i></i>', 14, 0, 72, { '--wait': '.65s', '--z': 4, top: 'auto', bottom: '39cqw' });
+      const t = f.firstChild, face = (e, n) => e.firstChild.style.backgroundPositionX = n * 100 / 3 + '%', sit = k => foe.firstChild.style.backgroundImage = `url(images/modelcraft/${foes[k % 9]}.png)`;
+      you.firstChild.style.backgroundImage = 'url(images/modelcraft/you.png)'; sit(0); foes.forEach(n => { new Image().src = `images/modelcraft/${n}.png`; });
+      let n = 0, k = 0; t.textContent = calm.matches ? text : '';
+      after(1100, () => every(110, () => {
+        n = (n + 1) % 40; if (!n) sit(++k);
+        const won = n >= 20; t.textContent = won ? 'You win' : text.slice(0, n); f.classList.toggle('done', won);
+        face(you, won ? 2 : 0); face(foe, won ? 3 : n > 9 ? 1 : 0);
+      }));
+      return [mark('modelcraft'), you, foe, box('desk', '', -100, 100, 300, { '--wait': '.2s', '--z': 5 }), f];
     } },
     miseo: { mood: FLOW, c: ['#1d0f0a', '#9a4a22', '#f3cf9c', '#c98a2b'], speed: 1.2, warp: 1.9, build: () => [
-      ...[[6, 10, -7, '66% 10%'], [36, 4, 2, '100% 40%'], [66, 11, 8, '30% 90%']].map(([x, y, r, p], i) =>
-        box('clip', `<div><u style="background-position:${p}"></u><b></b></div>`, x, y, 28, { '--r': r * 5 + 'deg', rotate: r + 'deg', '--y': '90cqw', '--wait': .2 + i * .11 + 's', '--i': i })),
+      box('cookery', film('videos/miseo-grill'), 0, 0, 0),
+      ...[['pizza', 'Slice lift', 0, 13, -8], ['sauce', 'From-scratch sauce', 33.5, 3, 1], ['burger', 'Perfect burger', 67, 14, 8]].map(([v, t, x, y, r], i) =>
+        box('clip', `<div>${film('videos/miseo-' + v)}<em>${t}</em><b></b></div>`, x, y, 33, { '--r': r * 5 + 'deg', rotate: r + 'deg', '--y': '90cqw', '--wait': .2 + i * .11 + 's', '--i': i, '--z': i === 1 ? 3 : 2 })),
       mark('miseo', .4), layer('miseo', 1, { s: 0, r: -90, at: '15% 84%', wait: .55, idle: 'hop' })] },
     quantai: { mood: FLOW, light: true, c: ['#b9ae99', '#dcd5c6', '#fbf9f4', '#c9b27c'], speed: .7, warp: 1.5, build: () => {
       const s = box('score', `<b>0</b>${[['Momentum', 48, '#3d5070'], ['Quality', 56, '#6b3f86'], ['Value', 49, '#8a6524'], ['Risk', 55, '#3f7a58']].map(([n, v, c], i) => `<p><span>${n}</span><i style="--v:${v}%;--c:${c};--i:${i}"></i><em>${v}</em></p>`).join('')}`, 50, 73, 46, { '--x': '40cqw', '--y': '30cqw', '--wait': '.5s', '--z': 4 });
@@ -104,9 +132,9 @@ window.scene = (() => {
       return [m, r, layer('rally', 2, { s: 0, r: -20, at: '78% 32%', wait: .75, idle: 'hop', z: 4 })];
     } },
     bloom: { mood: GLOBE, c: ['#000000', '#16305e', '#9cc4ff', '#2d62b0'], speed: 1, warp: 1, build: () => [mark('bloom', .3)] },
-    oddity: { mood: RINGS, c: ['#0d0c0b', '#5a260b', '#ff8a3c', '#8f3d12'], speed: .7, warp: 1, build: () => [
-      mark('oddity'), layer('oddity', 1, { x: -100, r: -8, at: '32% 50%' }), layer('oddity', 2, { x: 100, r: 8, at: '68% 77%', wait: .3 })] },
+    oddity: { ...COURT.nba, build: () => [mark('oddity'), ...league('nba')], knob: true },
     'poker-bot': { mood: RINGS, c: ['#05261a', '#17694a', '#6fe3a5', '#0f4d36'], speed: .6, warp: 1, build: () => [
+      ...times(38, i => box('suit', ['\u2660', '\u2665', '\u2663', '\u2666'][i % 4] + '\uFE0E', (i * 47 + i * i * 3) % 124 - 14, -62, 0, { '--i': i, '--size': 6 + (i * 7) % 13 + 'cqw', '--turn': (i % 2 ? 1 : -1) * (120 + i * 31 % 200) + 'deg', '--c': i % 4 % 2 ? '#ff5a5f' : '#03150e' })),
       mark('poker-bot'), layer('poker-bot', 1, { x: 90, y: -80, r: 340, at: '38% 51%', wait: .2 }), layer('poker-bot', 2, { x: 80, y: -90, r: 420, at: '63% 52%', wait: .42 }), layer('poker-bot', 3, { y: 45, at: '50% 81%', wait: .66 })] },
   };
 
@@ -146,9 +174,16 @@ vec3 globe(vec2 uv,float t,vec3 b,vec3 c,vec3 d){
   vec2 m=vec2(atan(p.x,zz)/6.2832+.27+t*.018,acos(clamp(y,-1.,1.))/3.14159);
   vec3 e=texture2D(uMap,m,-8.).rgb*1.7;float rim=pow(1.-z,3.);o=mix(o,e*(.35+.8*z)+rim*c*.8,smoothstep(1.,.985,r));}
  return o;}
+vec3 wood(vec2 uv,float t,vec3 a,vec3 b,vec3 c){
+ float x=uv.x*11.,i=floor(x),f=fract(x),y=uv.y*1.7+hash(vec2(i,3.))*5.,h=hash(vec2(i,floor(y))),g=noise(vec2(uv.x*120.,uv.y*5.+h*40.));
+ vec3 o=mix(b,c,h*.5+g*.32);o*=1.-.4*smoothstep(.045,0.,min(f,1.-f))-.35*smoothstep(.02,0.,min(fract(y),1.-fract(y)));
+ vec2 l=uv-vec2(.2*sin(t*.35),-.1+.12*cos(t*.28));return mix(a,o,.22+.85*exp(-2.1*dot(l,l)));}
+vec3 ice(vec2 uv,float t,vec3 a,vec3 b,vec3 c){
+ vec2 l=uv-vec2(.2*sin(t*.3),-.14+.1*cos(t*.26));float p=exp(-1.9*dot(l,l));vec3 o=mix(a,mix(b,c,smoothstep(.35,.95,p+.4*(fbm(uv*3.+t*.05)-.5))),.25+.8*p);
+ for(int i=0;i<3;i++){float k=float(i);vec2 q=rot(k*1.1+.4)*uv*vec2(2.2,75.)+k*9.;o+=c*.16*smoothstep(.035,0.,abs(noise(q)-.5))*noise(q*.4)*p;}return o;}
 vec3 pick(vec4 m,vec2 uv,vec3 a,vec3 b,vec3 c,vec3 d){float t=uT*m.y+40.;
  if(m.x<.5)return flow(uv,t,a,b,c,d,m.z);if(m.x<1.5)return glow(uv,t,a,b,c,d);if(m.x<2.5)return curtain(uv,t,a,b,c,d);
- if(m.x<3.5)return cells(uv,t,a,b,c,d);if(m.x<4.5)return rings(uv,t,a,b,c,d,m.w);return globe(uv,t,b,c,d);}
+ if(m.x<3.5)return cells(uv,t,a,b,c,d);if(m.x<4.5)return rings(uv,t,a,b,c,d,m.w);if(m.x>6.5)return ice(uv,t,a,b,c);if(m.x>5.5)return wood(uv,t,a,b,c);return globe(uv,t,b,c,d);}
 void main(){vec2 uv=(gl_FragCoord.xy-uMid)/min(uBox.x,uBox.y);
  vec2 k=uv-uPoke.xy;float l=max(length(k),.001),ag=uPoke.z;vec2 push=k/l*.05*sin(26.*l-ag*13.)*exp(-7.*abs(l-ag*.75))*exp(-ag*1.5);
  vec2 h=uv-uHand;vec2 v=uv+push+h*.1*exp(-7.*dot(h,h));
@@ -159,7 +194,7 @@ void main(){vec2 uv=(gl_FragCoord.xy-uMid)/min(uBox.x,uBox.y);
  gl_FragColor=vec4(clamp(o+(hash(gl_FragCoord.xy+fract(uGrain)*61.)-.5)*.035,0.,1.),1.);}`;
 
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
-  let U = {}, now = null, was = null, on = false, running = false, level = 0, mixAt = -9, dir = 1, start = performance.now(), poked = null, hx = 9, hy = 9, box_, dpr, propsEl = null, W, H, small, ended;
+  let U = {}, now = null, was = null, on = false, running = false, photo = null, level = 0, mixAt = -9, dir = 1, start = performance.now(), poked = null, hx = 9, hy = 9, box_, dpr, propsEl = null, W, H, small, ended;
   if (gl) {
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; };
     const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}')); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(p); gl.useProgram(p);
@@ -221,14 +256,45 @@ void main(){vec2 uv=(gl_FragCoord.xy-uMid)/min(uBox.x,uBox.y);
     document.body.dataset.tone = s.light ? 'light' : 'dark';
     root.style.backgroundImage = `linear-gradient(120deg, ${s.c[0]}, ${s.c[1]})`;
     timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = []; level = 0;
+    if (s.light === undefined && 'light' in el.dataset) document.body.dataset.tone = 'light';
     const p = node('props'); if (s.build) p.append(...s.build());
     p.style.setProperty('--dir', dir); root.append(p); propsEl = p;
+    if (el.dataset.photo) {                          // essays and paintings: the picture itself takes the whole side
+      const c = el.dataset.clip; photo = node('photo', c ? film(c) : `<img src="${el.dataset.photo}" alt="">`, { '--at': el.dataset.at });
+      photo.classList.toggle('film', !!c); root.insertBefore(photo, p);
+    }
+    if (!calm.matches) root.querySelectorAll('video').forEach(v => { v.muted = true; v.play().catch(() => {}); });
+    knob.hidden = !s.knob; if (s.knob) pickLeague('nba', true);
+  }
+  function wipe(e, d, out) {                         // pictures are drawn across like a curtain
+    const gone = d > 0 ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)', before = d > 0 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)';
+    return e.animate(out ? [{ clipPath: 'inset(0)' }, { clipPath: gone }] : [{ clipPath: before }, { clipPath: 'inset(0)' }], { duration: 800, easing: 'cubic-bezier(.72,0,.12,1)', fill: 'both' });
   }
   function strike(d) {                               // clear the old props away
-    const p = propsEl; propsEl = null; if (!p) return;
+    const p = propsEl, f = photo; propsEl = photo = null;
+    if (f) { if (calm.matches) f.remove(); else if (d) wipe(f, d, true).onfinish = () => f.remove(); else setTimeout(() => f.remove(), 640); }
+    if (!p) return;
     if (calm.matches) return p.remove();
     p.animate([{}, { opacity: 0, transform: `translate(${-14 * d}%, 0) scale(.94)` }], { duration: 300, easing: 'cubic-bezier(.5,0,.9,.4)', fill: 'forwards' }).onfinish = () => p.remove();
   }
+
+  /* Oddity's league switch sits over the court, outside the decorative layer so it can be reached by keyboard */
+  const knob = document.createElement('div');
+  knob.className = 'knob'; knob.hidden = true; knob.setAttribute('role', 'group'); knob.setAttribute('aria-label', 'League');
+  knob.innerHTML = '<i></i><button type="button" data-league="nba">NBA</button><button type="button" data-league="nhl">NHL</button>';
+  root.after(knob);
+  function pickLeague(l, quiet) {
+    if (knob.dataset.on === l && !quiet) return;
+    knob.dataset.on = l; knob.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.league === l));
+    if (quiet) return;
+    const p = propsEl, old = [...p.children].filter(e => !e.classList.contains('mark')), d = l === 'nhl' ? 1 : -1;
+    old.forEach(e => { if (calm.matches) return e.remove(); e.animate([{}, { opacity: 0, translate: `${-30 * d}cqw 0` }], { duration: 320, easing: 'cubic-bezier(.5,0,.9,.4)', fill: 'forwards' }).onfinish = () => e.remove(); });
+    p.append(...league(l));
+    dir = d; was = calm.matches ? null : now; mixAt = performance.now(); now = COURT[l]; res(); run();
+    const st = document.body.style, c = now.c; st.setProperty('--a', deepen(c[1])); st.setProperty('--b', deepen(c[3])); st.setProperty('--c', deepen(c[0]));
+  }
+  knob.addEventListener('click', e => { const b = e.target.closest('button'); if (b) pickLeague(b.dataset.league); });
+
   const cut = (r, round) => `inset(${r.top}px ${W - r.right}px ${H - r.bottom}px ${r.left}px round ${round}px)`;
   const full = () => cut({ left: 0, top: 0, right: box_.w, bottom: box_.h }, 0);
   let move;
@@ -247,9 +313,12 @@ void main(){vec2 uv=(gl_FragCoord.xy-uMid)/min(uBox.x,uBox.y);
       if (move) move.cancel(); root.style.clipPath = full();
       if (!calm.matches && from) move = root.animate([{ clipPath: cut(from, 8) }, { clipPath: full() }], { duration: 820, easing: 'cubic-bezier(.72,0,.12,1)' });
     },
-    swap(el, d) { strike(d); dir = d; was = calm.matches ? null : now; mixAt = performance.now(); dress(el); res(); run(); },
+    swap(el, d) {
+      const covered = !!photo || 'photo' in el.dataset; strike(d); dir = d; was = calm.matches || covered ? null : now; mixAt = performance.now(); dress(el); res(); run();
+      if (photo && !calm.matches) wipe(photo, d);
+    },
     close(to) {                                      // pour back into the plate, or fade
-      if (!on) return; delete document.body.dataset.tone; ['--a', '--b', '--c'].forEach(v => document.body.style.removeProperty(v));
+      if (!on) return; knob.hidden = true; delete document.body.dataset.tone; ['--a', '--b', '--c'].forEach(v => document.body.style.removeProperty(v));
       strike(0); timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = [];
       const end = () => { on = false; root.classList.remove('on'); };
       if (calm.matches) return end();
@@ -265,6 +334,7 @@ void main(){vec2 uv=(gl_FragCoord.xy-uMid)/min(uBox.x,uBox.y);
       if (!on || cx > box_.w || cy > box_.h) return;
       const m = Math.min(box_.w, box_.h); poked = { x: (cx - box_.w / 2) / m, y: (box_.h / 2 - cy) / m, t: performance.now() }; level = Math.max(level, .5);
       if (calm.matches) { poked = null; return; }
+      if (photo) { const o = node('drop'); o.style.left = cx + 'px'; o.style.top = cy + 'px'; photo.append(o); setTimeout(() => o.remove(), 900); }
       root.querySelectorAll('.agent').forEach(a => { const b = a.getBoundingClientRect(); if (cx > b.left && cx < b.right && cy > b.top && cy < b.bottom) a.querySelector('svg').animate([{}, { transform: 'scale(1.12,.82)', offset: .18 }, { transform: 'translateY(-34%) scale(.94,1.1) rotate(10deg)', offset: .5 }, { transform: 'scale(1.1,.86)', offset: .82 }, {}], { duration: 720, easing: 'ease-out' }); });
     },
   };

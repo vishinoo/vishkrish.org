@@ -13,7 +13,7 @@
     el, id: el.dataset.id, tags: el.dataset.tags.split(' '), tint: el.dataset.tint,
     plate: $('.plate', el), face: $('.face', el), tag: $('.face .tag', el), label: $('.label', el),
     title: $('b', el).textContent, kind: $('.label span', el).textContent, cur: null, to: null, vel: {}, hold: 0, exit: null, flipped: false,
-    layers: +el.dataset.layers || 0, live: null, scene: 'scene' in el.dataset,
+    layers: +el.dataset.layers || 0, live: null, clip: 'live' in el.dataset && el.dataset.clip,
   }));
 
   let W, H, small, view = 'tray', layout = 'tray', filter = 'all', shown = works, open = null;
@@ -71,8 +71,8 @@
 
   function focusPose(w, i) {
     if (w === open) {
-      const k = w.scene ? window.scene.side : small ? Math.min(W * .62, H * .34) : Math.min(W * .34, H * .6);
-      return { x: small ? 0 : -W / 4, y: small ? H * (.23 - .5) : 0, z: 2, rx: w.scene ? 0 : tiltY * -5, ry: w.scene ? 0 : tiltX * 7, s: k / w.w * (w === pressed ? .975 : 1), o: 1 };
+      const k = window.scene.side;                     // the plate hides here while its scene plays
+      return { x: small ? 0 : -W / 4, y: small ? H * (.23 - .5) : 0, z: 2, rx: 0, ry: 0, s: k / w.w * (w === pressed ? .975 : 1), o: 1 };
     }
     const d = wrap(i - shown.indexOf(open), shown.length), step = small ? 50 : 60, wide = small ? W : W / 2;
     const s = (small ? 40 : 48) / w.w * (w === hover ? 1.22 : 1);
@@ -152,10 +152,15 @@
     clearTimeout(liveTimer);
     const want = view === 'tray' && !gathered ? at(rot) : view === 'grid' ? hover : null;
     works.forEach(w => { if (w.live && w !== want) { const l = w.live; w.live = null; l.classList.remove('on'); setTimeout(() => l.remove(), 500); } });
-    if (!want || !want.layers || want.live) return;
+    if (!want || !(want.layers || want.clip) || want.live || (want.clip && calm.matches)) return;
     liveTimer = setTimeout(() => {
       const l = document.createElement('span'), dir = `images/covers/${want.id}/`;
-      l.className = `live ${want.el.dataset.motion}`;
+      l.className = `live ${want.el.dataset.motion || ''}`;
+      if (want.clip) {
+        const v = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, src: want.clip + '.mp4' });
+        v.style.objectPosition = want.el.dataset.at + ' 50%'; l.append(v); want.live = l; want.face.querySelector('img').after(l);
+        v.addEventListener('playing', () => { if (want.live === l) l.classList.add('on'); }, { once: true }); v.play().catch(() => {}); return;
+      }
       for (let i = 0; i <= want.layers; i++) {
         const im = new Image(); im.alt = ''; im.draggable = false; im.src = dir + (i || 'bg') + '.webp'; im.style.setProperty('--i', i); l.append(im);
       }
@@ -269,7 +274,7 @@
       if (!shown.includes(w)) setFilter('all');
       const dir = was ? Math.sign(wrap(shown.indexOf(w) - shown.indexOf(was), shown.length)) || 1 : 1;
       open = w; rot = shown.indexOf(w); write(w, dir);
-      works.forEach(p => p.el.classList.toggle('away', p === w && w.scene));
+      works.forEach(p => p.el.classList.toggle('away', p === w));
       if (was) {
         window.scene.swap(w.el, dir);
         release((p, i) => p === w || p === was ? 0 : 30 + fromFront(p, i) * 8, 9);

@@ -25,8 +25,11 @@ IN_THE_WORKS = {"grove", "noctus", "bloom", "rally"}
 # How a layered cover moves: "object" drifts and turns, "rooted" stays on the bottom edge, others only drift
 MOTION = {"grove": "object", "noctus": "object", "joblin": "object", "nook": "object", "poker-bot": "object", "bloom": "rooted"}
 
+# Essays whose Substack picture is a GIF play it, from videos/<id>.mp4. True: also in the tray, where it matches the cover.
+CLIPS = {"the-tyranny-of-the-self": True, "everything-i-ve-built-in-2026": True, "the-price-of-morality": False}
+
 # Where the square starts when a wide picture is cropped, from 0 (left or top) to 1. Default: the middle.
-CROP = {"valuation-burford-capital": .85, "the-m-a-supercycle": .72, "ipos-are-losing-importance": .63,
+CROP = {"valuation-anduril": .7, "the-price-of-morality": .8, "valuation-burford-capital": .85, "the-m-a-supercycle": .72, "ipos-are-losing-importance": .63,
         "the-search-for-the-next-great-company": .08, "everything-i-ve-built-in-2026": .76, "the-tyranny-of-the-self": 0,
         "the-contrarian-s-dilemma": .63, "the-palantir-question": 1, "racer": .2, "belly": .5}
 
@@ -39,8 +42,11 @@ WORKS = [
      "A trading journal that scores your market calls against real prices. 6,500+ downloads and 3M+ views. Built with React Native and Supabase.",
      [("Visit site", "https://vishinoo.github.io/Tickr-Trade-Tracker/"), ("GitHub", GH + "Tickr-Trade-Tracker")]),
     ("racer", "Racer", "Painting, 2023", "creative", "", [], "images/painting1.webp"),
+    ("the-price-of-morality", "The Price of Morality", "Essay", "creative",
+     "If one life can be traded for five, what is the exchange rate? From the trolley problem to Ozymandias and Light Yagami, on counting lives and where the math breaks.",
+     [("Read the essay", SUB + "the-price-of-morality")]),
     ("modelcraft", "ModelCraft", "Game", "finance",
-     "Speedrun 3-statement, DCF, LBO and comps models in the browser, graded live by a spreadsheet formula engine I wrote from scratch. In story mode, you race seven masters of finance for the Modeling World Cup.",
+     "A pixel-art game about building financial models. Nine finance rivals want your firm's clients, and the first correct spreadsheet wins. Every sheet runs on a formula engine I wrote from scratch.",
      [("Play it", "https://vishinoo.github.io/modelcraft/"), ("GitHub", GH + "modelcraft")]),
     ("the-palantir-question", "The Palantir Question", "Essay", "creative",
      "What happens when software stops being a tool and becomes the thing an organization runs on?",
@@ -57,6 +63,9 @@ WORKS = [
     ("valuation-mda-space", "Valuation: MDA Space", "Essay", "finance",
      "Part one of the valuation series. A full teardown of MDA Space and what its price already assumes.",
      [("Read the essay", SUB + "whats-priced-in-a-full-teardown-of")]),
+    ("valuation-anduril", "Valuation: Anduril", "Essay", "finance",
+     "Part four of the valuation series. What a $90 billion tender assumes about a private defence company, and why the cash flows only get me about halfway there.",
+     [("Read the essay", SUB + "whats-priced-in-anduril-and-the-price")]),
     ("miseo", "Miseo", "Product", "comp-sci",
      "Restaurants film a shot list on their phone. Miseo edits it into vertical video, writes the hooks with Claude, schedules the posts and tracks the sales.",
      [("GitHub", GH + "miseo")]),
@@ -98,8 +107,8 @@ WORKS = [
      "What happens when the best companies don't need public markets.",
      [("Read the essay", SUB + "the-death-of-the-ipo")]),
     ("oddity", "Oddity", "Platform", "comp-sci",
-     "An open-source sports betting quant platform. Search any NBA game for model probabilities, de-vigged market prices, team form and head-to-head. Paper trading only.",
-     [("GitHub", GH + "oddity")]),
+     "An open-source sports betting quant platform. Search any NBA or NHL game for model probabilities, de-vigged market prices, team form and head-to-head. Paper trading only.",
+     [("Open it", "https://vishinoo.github.io/oddity/"), ("GitHub", GH + "oddity")]),
     ("valuation-palantir", "Valuation: Palantir", "Essay", "finance",
      "Part three of the valuation series. Palantir and the price of perfection.",
      [("Read the essay", SUB + "whats-priced-in-palantir-and-the")]),
@@ -172,8 +181,14 @@ def work(w):
         n = len([f for f in os.listdir(cover) if f[0].isdigit()])
         layers = f' data-scene data-layers="{n}" data-motion="{MOTION.get(id, "drift")}"'
     else:
-        src, layers = square(id, w[6] if len(w) > 6 else f"images/cards/{id}.jpg"), ""
-        layers = f' data-palette="{palette(src)}"'
+        photo = w[6] if len(w) > 6 else f"images/cards/{id}.jpg"
+        src = square(id, photo)
+        layers = f' data-palette="{palette(src)}" data-photo="{photo}" data-at="{CROP.get(id, .5) * 100:g}%"'
+        sky = [p for row in pixels(src, 10, 10)[:2] for p in row]
+        if id in CLIPS:
+            layers += f' data-clip="videos/{id}"' + (" data-live" if CLIPS[id] else "")
+        elif sum(map(sum, sky)) / len(sky) / 3 > 150:          # pale at the top, so the name above it stays dark
+            layers += " data-light"
     soon = id in IN_THE_WORKS
     tag = '<span class="tag">In the works</span>' if soon else ""
     a = "".join(f'<a href="{escape(u)}" target="_blank" rel="noopener">{escape(l)}</a>' for l, u in links)
