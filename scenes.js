@@ -109,12 +109,18 @@ window.scene = (() => {
       count(s.firstChild, 52, 1500, 800, v => Math.round(v));
       return [mark('quantai'), layer('quantai', 1, { y: 75, s: .9, at: '50% 64%' }), s];
     } },
-    // The whole class pops up around the bear. They hop in turn, the bear blinks, and a tap makes one jump
+    // The bear and a friend in front of the day's sums, which write themselves out in crayon and then change
     kippo: { mood: FLOW, light: true, c: ['#f8efd6', '#eef5dd', '#fffdf6', '#a6dfa2'], speed: .7, warp: 1.5, build: () => {
-      const pal = (n, x, y, w, i) => box('pal', `<div class="idle"><img src="images/kippo/${n}.webp" alt="" draggable="false">${n === 'bear' ? '<img class="smile" src="images/kippo/bear-smile.webp" alt="" draggable="false">' : ''}</div>`, x, y, w, { '--x': (50 - x - w / 2) * .7 + 'cqw', '--y': '40cqw', '--s': .2, '--wait': .2 + i * .08 + 's', '--i': i, '--z': n === 'bear' ? 5 : 3 });
-      const bear = pal('bear', 19, 38, 62, 0);
+      const pal = (n, x, y, w, i) => box('pal', `<div class="idle"><img src="images/kippo/${n}.webp" alt="" draggable="false">${n === 'bear' ? '<img class="smile" src="images/kippo/bear-smile.webp" alt="" draggable="false">' : ''}</div>`, x, y, w, { '--y': '40cqw', '--s': .2, '--wait': .2 + i * .16 + 's', '--i': i * 3, '--z': 5 - i });
+      const bear = pal('bear', 5, 41, 62, 0), friend = pal('yellow', 63, 53, 31, 1);
       every(3600, () => { bear.classList.add('glad'); timers.push(setTimeout(() => bear.classList.remove('glad'), 900)); });
-      return [mark('kippo'), bear, ...[['yellow', -9, 33, 24], ['pink', 84, 33, 26], ['blue', -10, 66, 27], ['red', 83, 69, 25], ['orange', 13, 91, 23], ['purple', 39, 96, 23], ['teal', 65, 90, 22]].map(([n, x, y, w], i) => pal(n, x, y, w, i + 3))];
+      const sums = [['2 + 2 = 4', '5 + 8 = 13', '6 + 9 = 15'], ['7 \u00d7 8 = 56', '9 \u00d7 6 = 54', '4 \u00d7 12 = 48'], ['\u00bd + \u00bc = \u00be', '\u00be \u2212 \u00bd = \u00bc', '\u2153 + \u2153 = \u2154'], ['12 \u00f7 3 = 4', '45 \u00f7 9 = 5', '36 \u00f7 6 = 6'], ['10 \u2212 4 = 6', '20 \u2212 7 = 13', '15 \u2212 8 = 7'], ['a\u00b2 + b\u00b2 = c\u00b2', '3\u00b2 + 4\u00b2 = 5\u00b2', 'area = l \u00d7 w'], ['3, 6, 9, 12', '2, 4, 8, 16', '1, 1, 2, 3, 5'], ['\u25b3 + \u25a1 = 7', '\u25cb \u00d7 2 = 10', '5 + \u25a1 = 9']];
+      const spots = [[-3, -8, 8.5, -7, '#3b8fe0'], [58, -10, 8, 6, '#ee7fc8'], [68, 33, 7.5, 8, '#f0863a'], [-7, 33, 7, -5, '#8f83dc'], [-4, 94, 8.5, 5, '#ff6f69'], [54, 101, 8.5, -5, '#35b34a'], [42, 91, 6, 4, '#2fb3ae'], [12, 106, 6.5, -4, '#e0a515']];
+      return [...spots.map(([x, y, size, turn, c], i) => {
+        const e = box(y < 0 ? 'sum high' : 'sum', '<b></b>', x, y, 0, { '--size': size + 'cqw', '--turn': turn + 'deg', '--c': c, '--i': i }), t = e.firstChild; let k = 0; t.textContent = sums[i][0];
+        after(5200 + i * 650, () => { const next = () => { t.classList.add('rub'); timers.push(setTimeout(() => { t.textContent = sums[i][++k % 3]; t.classList.remove('rub'); t.style.animation = 'none'; t.offsetWidth; t.style.animation = ''; }, 420)); }; if (!calm.matches) next(); every(7800, next); });
+        return e;
+      }), mark('kippo'), bear, friend];
     } },
     joblin: { mood: GLOW, c: ['#5b8cff', '#2b5fe8', '#1239a8', '#39c0e0'], speed: 1.3, warp: 1, build: () => [
       ...times(9, i => box('sheet', '<i></i><i></i><i></i><i></i>', (i * 37) % 100 - 5, 104, 11 + i % 3 * 3, { '--i': i, '--tilt': (i * 53 % 50 - 25) + 'deg' })),
@@ -315,7 +321,7 @@ void main(){vec2 uv=(gl_FragCoord.xy-uMid)/min(uBox.x,uBox.y);
     has: id => !!SCENES[id],
     get side() { return parseFloat(root.style.getPropertyValue('--side')); },
     open(el, from, ready) {
-      if (!fonts) { fonts = true; document.body.append(symbols); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500&family=IBM+Plex+Mono:wght@500&family=Instrument+Serif&family=Inter:wght@500&display=swap'; document.head.append(l); }
+      if (!fonts) { fonts = true; document.body.append(symbols); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Geist+Mono:wght@500&family=IBM+Plex+Mono:wght@500&family=Instrument+Serif&family=Inter:wght@500&display=swap'; document.head.append(l); }
       clearTimeout(ended); strike(1); dir = 1; was = null; mixAt = -9999; dress(el); size(); on = true; root.classList.add('on'); run();
       if (move) move.cancel(); root.style.clipPath = full();
       if (!calm.matches && from) move = root.animate([{ clipPath: cut(from, 8) }, { clipPath: full() }], { duration: 820, easing: 'cubic-bezier(.72,0,.12,1)' });
