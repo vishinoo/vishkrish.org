@@ -20,7 +20,7 @@ ME = {"GitHub": "https://github.com/vishinoo",
 FILTERS = [("all", "All"), ("finance", "Finance"), ("comp-sci", "Comp-sci"),
            ("creative", "Creative"), ("essays", "Essays")]
 
-IN_THE_WORKS = {"grove", "noctus", "bloom", "rally"}
+IN_THE_WORKS = {"grove", "kippo", "noctus", "bloom", "rally"}
 
 # How a layered cover moves: "object" drifts and turns, "rooted" stays on the bottom edge, others only drift
 MOTION = {"grove": "object", "noctus": "object", "joblin": "object", "kippo": "object", "nook": "object", "poker-bot": "object", "bloom": "rooted"}
@@ -38,26 +38,26 @@ CROP = {"valuation-anduril": .7, "the-price-of-morality": .8, "valuation-burford
         "the-contrarian-s-dilemma": .63, "the-palantir-question": 1, "racer": .2, "belly": .5,
         "the-devil-s-party": .85, "you-are-what-you-watch": .3, "who-finances-the-ai-revolution": .6, "the-startup-of-2030": .15}
 
-# (id, title, kind, section, text, links[, image path])
+# (id, title, kind, section or sections, text, links[, image path])
 WORKS = [
     ("grove", "Grove", "Wearable agent", "comp-sci",
      "A voice in your glasses that remembers your life. Press a ring, talk into Bluetooth glasses, and it handles Gmail, Calendar and Docs and drives your Mac. Built in React Native and Swift.",
      [("Visit site", "https://noctusai.org/grove"), ("GitHub", GH + "GROVE"), ("Read the essay", SUB + "building-grove")]),
-    ("tickr", "Tickr", "iPhone app", "finance",
+    ("tickr", "Tickr", "iPhone app", "finance comp-sci",
      "A trading journal that scores your market calls against real prices. 6,500+ downloads and 3M+ views. Built with React Native and Supabase.",
      [("Visit site", "https://vishinoo.github.io/Tickr-Trade-Tracker/"), ("GitHub", GH + "Tickr-Trade-Tracker")]),
     ("racer", "Racer", "Painting, 2023", "creative", "", [], "images/painting1.webp"),
     ("the-price-of-morality", "The Price of Morality", "Essay", "creative",
      "If one life can be traded for five, what is the exchange rate? From the trolley problem to Ozymandias and Light Yagami, on counting lives and where the math breaks.",
      [("Read the essay", SUB + "the-price-of-morality")]),
-    ("modelcraft", "ModelCraft", "Game", "finance",
+    ("modelcraft", "ModelCraft", "Game", "finance comp-sci",
      "A pixel-art game about building financial models. Nine finance rivals want your firm's clients, and the first correct spreadsheet wins. Every sheet runs on a formula engine I wrote from scratch.",
      [("Play it", "https://vishinoo.github.io/modelcraft/"), ("GitHub", GH + "modelcraft")]),
     ("the-palantir-question", "The Palantir Question", "Essay", "creative",
      "What happens when software stops being a tool and becomes the thing an organization runs on?",
      [("Read the essay", SUB + "the-palantir-question")]),
     ("kippo", "Kippo", "Company", "comp-sci",
-     "An AI-native operating system for elementary schools. Classroom management, assignments, assessments, student progress and parent communication live in one place, so teachers spend less time on admin and more time teaching. The AI supports the teacher, and students still do their own thinking.",
+     "I'm building an AI-native operating system for elementary schools. It will bring classroom management, assignments, assessments, student progress and parent communication into one place, so teachers spend less time on admin and more time teaching. The AI supports the teacher, and students still do their own thinking.",
      [("GitHub", GH + "kippo")]),
     ("noctus", "Noctus", "Company", "comp-sci",
      "The AI hub for your whole company. Every team hands work to AI agents in one place. Otto picks the right agent and model for each step, and anything risky waits for a person to sign off.",
@@ -83,7 +83,7 @@ WORKS = [
     ("the-devil-s-party", "The Devil's Party", "Essay", "creative",
      "If you're free to become anything, what stops you from becoming something terrible? On Satanism, hedonism, love and what evil means.",
      [("Read the essay", SUB + "the-devils-party")]),
-    ("quantai", "QuantAI", "Tool", "finance",
+    ("quantai", "QuantAI", "Tool", "finance comp-sci",
      "A factor-based equity decision engine: four-factor scoring, Monte Carlo VaR, portfolio impact and an AI analyst on top. FastAPI and yfinance.",
      [("GitHub", GH + "QuantAI")]),
     ("joblin", "Joblin", "Agent", "comp-sci",
@@ -129,7 +129,7 @@ WORKS = [
     ("the-death-of-the-leveraged-buyout", "The Death of the Leveraged Buyout", "Essay", "finance",
      "Private equity has more capital than ever and fewer deals worth doing. How higher-for-longer rates are rewriting the industry.",
      [("Read the essay", SUB + "the-death-of-the-leveraged-buyout")]),
-    ("oddity", "Oddity", "Platform", "comp-sci",
+    ("oddity", "Oddity", "Platform", "finance comp-sci",
      "An open-source sports betting quant platform. Search any NBA or NHL game for model probabilities, de-vigged market prices, team form and head-to-head. Paper trading only.",
      [("Open it", "https://vishinoo.github.io/oddity/"), ("GitHub", GH + "oddity")]),
     ("valuation-palantir", "Valuation: Palantir", "Essay", "finance",
@@ -150,7 +150,7 @@ WORKS = [
     ("the-capital-stack-of-a-data-center", "The Capital Stack of a Data Center", "Essay", "finance",
      "How project finance quietly became the most important discipline in AI.",
      [("Read the essay", SUB + "the-capital-stack-of-a-data-center")]),
-    ("poker-bot", "Poker Bot", "Game", "comp-sci",
+    ("poker-bot", "Poker Bot", "Game", "finance comp-sci",
      "A terminal poker trainer that teaches EV, combinatorics and Monte Carlo equity level by level, against a bot that coaches you. Pure Python.",
      [("GitHub", GH + "poker-bot")]),
     ("when-intelligence-becomes-abundant", "When Intelligence Becomes Abundant", "Essay", "creative",
@@ -270,7 +270,7 @@ def grains(src):
 
 if __name__ == "__main__":
     os.makedirs("images/plates", exist_ok=True)
-    count = lambda k: sum(k == "all" or k == w[3] or (k == "essays" and w[2] == "Essay") for w in WORKS)
+    count = lambda k: sum(k == "all" or k in w[3].split() or (k == "essays" and w[2] == "Essay") for w in WORKS)
     html = open("template.html").read()
     html = html.replace("{{works}}", "".join(map(work, WORKS)))
     html = html.replace("{{filters}}", "".join(
