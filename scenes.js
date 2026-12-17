@@ -109,6 +109,13 @@ window.scene = (() => {
       count(s.firstChild, 52, 1500, 800, v => Math.round(v));
       return [mark('quantai'), layer('quantai', 1, { y: 75, s: .9, at: '50% 64%' }), s];
     } },
+    // The whole class pops up around the bear. They hop in turn, the bear blinks, and a tap makes one jump
+    kippo: { mood: FLOW, light: true, c: ['#f8efd6', '#eef5dd', '#fffdf6', '#a6dfa2'], speed: .7, warp: 1.5, build: () => {
+      const pal = (n, x, y, w, i) => box('pal', `<div class="idle"><img src="images/kippo/${n}.webp" alt="" draggable="false">${n === 'bear' ? '<img class="smile" src="images/kippo/bear-smile.webp" alt="" draggable="false">' : ''}</div>`, x, y, w, { '--x': (50 - x - w / 2) * .7 + 'cqw', '--y': '40cqw', '--s': .2, '--wait': .2 + i * .08 + 's', '--i': i, '--z': n === 'bear' ? 5 : 3 });
+      const bear = pal('bear', 19, 38, 62, 0);
+      every(3600, () => { bear.classList.add('glad'); timers.push(setTimeout(() => bear.classList.remove('glad'), 900)); });
+      return [mark('kippo'), bear, ...[['yellow', -9, 33, 24], ['pink', 84, 33, 26], ['blue', -10, 66, 27], ['red', 83, 69, 25], ['orange', 13, 91, 23], ['purple', 39, 96, 23], ['teal', 65, 90, 22]].map(([n, x, y, w], i) => pal(n, x, y, w, i + 3))];
+    } },
     joblin: { mood: GLOW, c: ['#5b8cff', '#2b5fe8', '#1239a8', '#39c0e0'], speed: 1.3, warp: 1, build: () => [
       ...times(9, i => box('sheet', '<i></i><i></i><i></i><i></i>', (i * 37) % 100 - 5, 104, 11 + i % 3 * 3, { '--i': i, '--tilt': (i * 53 % 50 - 25) + 'deg' })),
       mark('joblin'), layer('joblin', 1, { y: 85, s: .9, at: '50% 90%', idle: 'wave', wait: .22 })] },
@@ -343,6 +350,7 @@ void main(){vec2 uv=(gl_FragCoord.xy-uMid)/min(uBox.x,uBox.y);
       const m = Math.min(box_.w, box_.h); poked = { x: (cx - box_.w / 2) / m, y: (box_.h / 2 - cy) / m, t: performance.now() }; level = Math.max(level, .5);
       if (calm.matches) { poked = null; return; }
       if (photo) { const o = node('drop'); o.style.left = cx + 'px'; o.style.top = cy + 'px'; photo.append(o); setTimeout(() => o.remove(), 900); }
+      root.querySelectorAll('.pal').forEach(a => { const b = a.getBoundingClientRect(); if (cx > b.left && cx < b.right && cy > b.top && cy < b.bottom) a.animate([{}, { scale: '1.1 .84', offset: .18 }, { translate: '0 -9cqw', scale: '.95 1.08', rotate: '8deg', offset: .5 }, { scale: '1.07 .9', offset: .82 }, {}], { duration: 720, easing: 'ease-out' }); });
       root.querySelectorAll('.agent').forEach(a => { const b = a.getBoundingClientRect(); if (cx > b.left && cx < b.right && cy > b.top && cy < b.bottom) a.querySelector('svg').animate([{}, { transform: 'scale(1.12,.82)', offset: .18 }, { transform: 'translateY(-34%) scale(.94,1.1) rotate(10deg)', offset: .5 }, { transform: 'scale(1.1,.86)', offset: .82 }, {}], { duration: 720, easing: 'ease-out' }); });
     },
   };

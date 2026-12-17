@@ -23,7 +23,7 @@ FILTERS = [("all", "All"), ("finance", "Finance"), ("comp-sci", "Comp-sci"),
 IN_THE_WORKS = {"grove", "noctus", "bloom", "rally"}
 
 # How a layered cover moves: "object" drifts and turns, "rooted" stays on the bottom edge, others only drift
-MOTION = {"grove": "object", "noctus": "object", "joblin": "object", "nook": "object", "poker-bot": "object", "bloom": "rooted"}
+MOTION = {"grove": "object", "noctus": "object", "joblin": "object", "kippo": "object", "nook": "object", "poker-bot": "object", "bloom": "rooted"}
 
 # Essays whose Substack picture is a GIF play it, from videos/<id>.mp4. True: also in the tray, where it matches the cover.
 CLIPS = {"the-tyranny-of-the-self": True, "everything-i-ve-built-in-2026": True, "the-price-of-morality": False,
@@ -56,6 +56,9 @@ WORKS = [
     ("the-palantir-question", "The Palantir Question", "Essay", "creative",
      "What happens when software stops being a tool and becomes the thing an organization runs on?",
      [("Read the essay", SUB + "the-palantir-question")]),
+    ("kippo", "Kippo", "Company", "comp-sci",
+     "An AI-native operating system for elementary schools. Classroom management, assignments, assessments, student progress and parent communication live in one place, so teachers spend less time on admin and more time teaching. The AI supports the teacher, and students still do their own thinking.",
+     [("GitHub", GH + "kippo")]),
     ("noctus", "Noctus", "Company", "comp-sci",
      "The AI hub for your whole company. Every team hands work to AI agents in one place. Otto picks the right agent and model for each step, and anything risky waits for a person to sign off.",
      [("Visit site", "https://noctusai.org")]),

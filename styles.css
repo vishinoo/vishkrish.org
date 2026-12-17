@@ -228,6 +228,11 @@ body[data-view="focus"] .close { opacity: 1; visibility: visible; }
 @keyframes hop { 0%, 60%, 100% { transform: none; } 68% { transform: scale(1.05, .94); } 78% { transform: translateY(-5%) scale(.98, 1.04); } 88% { transform: scale(1.03, .96); } }
 @keyframes wave { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
 
+.pal img { display: block; width: 100%; height: auto; }
+.pal .idle { position: relative; transform-origin: 50% 100%; animation: hop 4.2s ease-in-out calc(1.8s + var(--i) * .42s) infinite; }
+.pal .smile { position: absolute; inset: 0; opacity: 0; }
+.pal.glad img { opacity: 0; }
+.pal.glad .smile { opacity: 1; }
 .agent svg { display: block; width: 100%; overflow: visible; filter: drop-shadow(0 1.6cqw 1.8cqw rgb(4 24 90 / .3)); }
 .agent .bob { animation: bob 5s ease-in-out 1.6s infinite; }
 .agent .sway { animation: sway 6s ease-in-out 1.6s infinite; transform-origin: 50% 100%; }
