@@ -26,12 +26,17 @@ IN_THE_WORKS = {"grove", "noctus", "bloom", "rally"}
 MOTION = {"grove": "object", "noctus": "object", "joblin": "object", "nook": "object", "poker-bot": "object", "bloom": "rooted"}
 
 # Essays whose Substack picture is a GIF play it, from videos/<id>.mp4. True: also in the tray, where it matches the cover.
-CLIPS = {"the-tyranny-of-the-self": True, "everything-i-ve-built-in-2026": True, "the-price-of-morality": False}
+CLIPS = {"the-tyranny-of-the-self": True, "everything-i-ve-built-in-2026": True, "the-price-of-morality": False,
+         "the-devil-s-party": True, "you-are-what-you-watch": True, "the-contrarian-s-dilemma": False, "ipos-are-losing-importance": False,
+         "the-palantir-question": False, "who-finances-the-ai-revolution": False}
+# Where a clip is framed when its picture differs from the cover's
+CLIP_AT = {"the-contrarian-s-dilemma": .4, "ipos-are-losing-importance": .5, "the-palantir-question": .5, "who-finances-the-ai-revolution": .3}
 
 # Where the square starts when a wide picture is cropped, from 0 (left or top) to 1. Default: the middle.
 CROP = {"valuation-anduril": .7, "the-price-of-morality": .8, "valuation-burford-capital": .85, "the-m-a-supercycle": .72, "ipos-are-losing-importance": .63,
         "the-search-for-the-next-great-company": .08, "everything-i-ve-built-in-2026": .76, "the-tyranny-of-the-self": 0,
-        "the-contrarian-s-dilemma": .63, "the-palantir-question": 1, "racer": .2, "belly": .5}
+        "the-contrarian-s-dilemma": .63, "the-palantir-question": 1, "racer": .2, "belly": .5,
+        "the-devil-s-party": .85, "you-are-what-you-watch": .3, "who-finances-the-ai-revolution": .6, "the-startup-of-2030": .15}
 
 # (id, title, kind, section, text, links[, image path])
 WORKS = [
@@ -72,6 +77,9 @@ WORKS = [
     ("the-tyranny-of-the-self", "The Tyranny of the Self", "Essay", "creative",
      "Is the pursuit of self-interest humanity's greatest virtue or its most sophisticated vice?",
      [("Read the essay", SUB + "the-tyranny-of-the-self")]),
+    ("the-devil-s-party", "The Devil's Party", "Essay", "creative",
+     "If you're free to become anything, what stops you from becoming something terrible? On Satanism, hedonism, love and what evil means.",
+     [("Read the essay", SUB + "the-devils-party")]),
     ("quantai", "QuantAI", "Tool", "finance",
      "A factor-based equity decision engine: four-factor scoring, Monte Carlo VaR, portfolio impact and an AI analyst on top. FastAPI and yfinance.",
      [("GitHub", GH + "QuantAI")]),
@@ -82,6 +90,9 @@ WORKS = [
     ("the-m-a-supercycle", "The M&A Supercycle", "Essay", "finance",
      "Why the next trillion dollars of deals is really an argument about scale.",
      [("Read the essay", SUB + "the-m-and-a-supercycle")]),
+    ("who-finances-the-ai-revolution", "Who Finances the AI Revolution?", "Essay", "finance",
+     "The AI story stopped being a software story. The interesting part is now the balance sheet underneath it.",
+     [("Read the essay", SUB + "who-finances-the-ai-revolution")]),
     ("panoptes-ems", "Panoptes EMS", "Hackathon build", "comp-sci",
      "Evidence-backed incident intelligence for 911 dispatch: an agent that investigates across maps, the web and Slack, and sources every claim it makes.",
      [("GitHub", GH + "panoptes_ems")]),
@@ -91,12 +102,18 @@ WORKS = [
     ("valuation-burford-capital", "Valuation: Burford Capital", "Essay", "finance",
      "Part two of the valuation series. Valuing a litigation finance company with leverage math.",
      [("Read the essay", SUB + "valuing-burford-capital-with-leverage")]),
+    ("the-great-repricing-of-capital", "The Great Repricing of Capital", "Essay", "finance",
+     "Why the most dangerous cell in any model is the one nobody argues about.",
+     [("Read the essay", SUB + "the-great-repricing-of-capital")]),
     ("nook", "Nook", "iPhone app", "creative",
      "A cosy pixel-art pet house with home-screen widgets: pets with personalities, minigames, and a life that carries on while you're away.",
      [("GitHub", GH + "nook")]),
     ("the-contrarian-s-dilemma", "The Contrarian's Dilemma", "Essay", "creative",
      "When is being wrong actually the right strategy?",
      [("Read the essay", SUB + "the-contrarians-dilemma")]),
+    ("you-are-what-you-watch", "You Are What You Watch", "Essay", "creative",
+     "Most of what we call a personality is borrowed, from Gone Girl to Don Quixote.",
+     [("Read the essay", SUB + "you-are-what-you-watch")]),
     ("rally", "Rally", "iPhone app", "comp-sci",
      "Study with your friends and actually get work done. Rooms share one focus timer, everyone's goal is visible, phones go away, and finishing earns points. I built it because our study sessions kept turning into hangouts.",
      [("Visit site", "https://vishinoo.github.io/rally/"), ("GitHub", GH + "rally")]),
@@ -106,12 +123,18 @@ WORKS = [
     ("ipos-are-losing-importance", "IPOs Are Losing Importance", "Essay", "finance",
      "What happens when the best companies don't need public markets.",
      [("Read the essay", SUB + "the-death-of-the-ipo")]),
+    ("the-death-of-the-leveraged-buyout", "The Death of the Leveraged Buyout", "Essay", "finance",
+     "Private equity has more capital than ever and fewer deals worth doing. How higher-for-longer rates are rewriting the industry.",
+     [("Read the essay", SUB + "the-death-of-the-leveraged-buyout")]),
     ("oddity", "Oddity", "Platform", "comp-sci",
      "An open-source sports betting quant platform. Search any NBA or NHL game for model probabilities, de-vigged market prices, team form and head-to-head. Paper trading only.",
      [("Open it", "https://vishinoo.github.io/oddity/"), ("GitHub", GH + "oddity")]),
     ("valuation-palantir", "Valuation: Palantir", "Essay", "finance",
      "Part three of the valuation series. Palantir and the price of perfection.",
      [("Read the essay", SUB + "whats-priced-in-palantir-and-the")]),
+    ("the-startup-of-2030", "The Startup of 2030", "Essay", "finance",
+     "When everyone can build the product, the product stops being the company.",
+     [("Read the essay", SUB + "the-startup-of-2030")]),
     ("waystar", "Waystar", "Publication", "creative",
      "My Substack: companies, capital, technology, and the ideas shaping the next generation of exceptional businesses.",
      [("Subscribe", ME["Substack"])]),
@@ -121,9 +144,15 @@ WORKS = [
     ("10-underrated-companies", "10 Underrated Companies", "Essay", "finance",
      "The businesses everything depends on that nobody has heard of.",
      [("Read the essay", SUB + "companies-that-shouldnt-exist")]),
+    ("the-capital-stack-of-a-data-center", "The Capital Stack of a Data Center", "Essay", "finance",
+     "How project finance quietly became the most important discipline in AI.",
+     [("Read the essay", SUB + "the-capital-stack-of-a-data-center")]),
     ("poker-bot", "Poker Bot", "Game", "comp-sci",
      "A terminal poker trainer that teaches EV, combinatorics and Monte Carlo equity level by level, against a bot that coaches you. Pure Python.",
      [("GitHub", GH + "poker-bot")]),
+    ("when-intelligence-becomes-abundant", "When Intelligence Becomes Abundant", "Essay", "creative",
+     "What happens to capitalism when knowing things stops being an advantage?",
+     [("Read the essay", SUB + "when-intelligence-becomes-abundant")]),
     ("the-search-for-the-next-great-company", "The Search for the Next Great Company", "Essay", "finance",
      "A framework for finding zero-to-one businesses before the market does.",
      [("Read the essay", SUB + "the-search-for-the-next-great-company")]),
@@ -183,7 +212,7 @@ def work(w):
     else:
         photo = w[6] if len(w) > 6 else f"images/cards/{id}.jpg"
         src = square(id, photo)
-        layers = f' data-palette="{palette(src)}" data-photo="{photo}" data-at="{CROP.get(id, .5) * 100:g}%"'
+        layers = f' data-palette="{palette(src)}" data-photo="{photo}" data-at="{CLIP_AT.get(id, CROP.get(id, .5)) * 100:g}%"'
         sky = [p for row in pixels(src, 10, 10)[:2] for p in row]
         if id in CLIPS:
             layers += f' data-clip="videos/{id}"' + (" data-live" if CLIPS[id] else "")
