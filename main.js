@@ -16,6 +16,19 @@
     layers: +el.dataset.layers || 0, live: null, clip: 'live' in el.dataset && el.dataset.clip,
   }));
 
+  /* The About painting is heavy, so it loads after everything else, or straight away when About is opened */
+  let painting = null, wantGrain = false;
+  const script = src => new Promise((ok, no) => { document.head.append(Object.assign(document.createElement('script'), { src, onload: ok, onerror: no })); });
+  const loadGrain = () => painting = painting || script('painting.js').then(() => script('grain.js')).then(() => { if (wantGrain) window.grain.start(); }, () => { painting = null; });
+  const grain = on => { wantGrain = on; if (window.grain) on ? window.grain.start() : window.grain.stop(); else if (on) loadGrain(); };
+
+  // Everything behind the first screen: the other covers, then the painting
+  let booting = true;
+  const arrive = () => {
+    if (!booting) return; booting = false; document.documentElement.classList.remove('boot');
+    works.forEach(w => { $('img', w.face).loading = 'eager'; }); pills(); wake(); setTimeout(loadGrain, 1500);
+  };
+
   let W, H, small, view = 'tray', layout = 'tray', filter = 'all', shown = works, open = null;
   let rot = 0, snapTimer, hover = null, pressed = null, running = false, last = 0, gridHeight = 0, shownNow = null;
   let om = 9, gathered = 0, gatherTimer, settle = 0, tiltX = 0, tiltY = 0, tx = 0, ty = 0;
@@ -249,7 +262,7 @@
     $$('[data-nav]').forEach(a => a.toggleAttribute('aria-current', (a.dataset.nav === 'about') === (v === 'about')));
     $('.bar').dataset.section = filter;
     $('.close').href = '#' + filter;
-    v === 'about' ? window.grain.start() : window.grain.stop();
+    grain(v === 'about');
     pills(); caption(); enliven(); wake();
   }
 
@@ -280,7 +293,7 @@
         release((p, i) => p === w || p === was ? 0 : 30 + fromFront(p, i) * 8, 9);
         if (!calm.matches) { w.vel.z = 900; w.vel.ry = -160 * dir; }
       }
-      else window.scene.open(w.el, w.plate.getBoundingClientRect());
+      else booting ? window.scene.open(w.el, null, arrive) : window.scene.open(w.el, w.plate.getBoundingClientRect());
       body.style.backgroundColor = w.el.dataset.tint;
       document.title = `${w.title}, Vishnu Krishnamurthy`;
       setView('focus');
@@ -364,7 +377,7 @@
   $$('[data-layout]').forEach(b => b.addEventListener('click', () => { layout = b.dataset.layout; setView(layout); }));
   addEventListener('hashchange', route);
   addEventListener('scroll', wake, { passive: true });
-  addEventListener('resize', () => { measure(); pills(); window.grain.size(); wake(); });
+  addEventListener('resize', () => { measure(); pills(); if (window.grain) window.grain.size(); wake(); });
 
   /* ---------- Bubbles: light follows the pointer across them, and a press spreads from where it landed ---------- */
   const BUBBLES = '.links a, .filters a, .views button, .copy, .contact li a, .close';
@@ -418,5 +431,6 @@
   measure();
   works.forEach((w, i) => { w.cur = { ...deckPose(w, i), o: calm.matches ? 1 : 0 }; });
   setFilter('all'); route(); wake();
+  if (view === 'about') setTimeout(arrive, 1200); else if (view !== 'focus') arrive();
   if (document.fonts) document.fonts.ready.then(pills);
 })();

@@ -195,7 +195,7 @@ def work(w):
     body = f"<p>{escape(text)}</p>" if text else ""
     tags = section + (" essays" if kind == "Essay" else "")
     return f"""      <li class="work" id="work-{id}" data-id="{id}" data-tags="{tags}" data-tint="{tint(src)}"{layers}>
-        <a class="plate" href="#{id}" aria-label="{escape(title)}, {escape(kind)}{", in the works" if soon else ""}" draggable="false"><span class="face"><img src="{src}" width="720" height="720" alt="" draggable="false">{tag}</span></a>
+        <a class="plate" href="#{id}" aria-label="{escape(title)}, {escape(kind)}{", in the works" if soon else ""}" draggable="false"><span class="face"><img src="{src}" width="720" height="720" alt="" loading="lazy" draggable="false">{tag}</span></a>
         <div class="label" aria-hidden="true"><b>{escape(title)}</b><span>{escape(kind)}</span></div>
         <div class="info"><h2>{escape(title)}</h2><p class="kind">{escape(kind)}{tag}</p>{body}<div class="links">{a}</div></div>
       </li>

@@ -45,6 +45,8 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 body[data-tone="dark"] .me, body[data-tone="dark"] .me span { color: #fff; }
 
 /* ---------- Scene ---------- */
+.boot .stage { display: none; }
+.scene.waiting .props, .scene.waiting .photo { display: none; }
 .js .stage { position: fixed; inset: 0; overflow: hidden; perspective: 1500px; perspective-origin: 50% 42%; }
 .js .works { position: absolute; inset: 0; list-style: none; transform-style: preserve-3d; }
 .js .work { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }

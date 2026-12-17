@@ -90,7 +90,7 @@ window.scene = (() => {
       const seat = (cls, x, wait) => box('seat ' + cls, '<i></i>', x, 0, 47, { '--wait': wait + 's', '--z': 3, top: 'auto', bottom: 0 });
       const you = seat('you', 2, .35), foe = seat('foe', 51, .5), f = box('pixel', '<span></span><i></i>', 14, 0, 72, { '--wait': '.65s', '--z': 4, top: 'auto', bottom: '39cqw' });
       const t = f.firstChild, face = (e, n) => e.firstChild.style.backgroundPositionX = n * 100 / 3 + '%', sit = k => foe.firstChild.style.backgroundImage = `url(images/modelcraft/${foes[k % 9]}.png)`;
-      you.firstChild.style.backgroundImage = 'url(images/modelcraft/you.png)'; sit(0); foes.forEach(n => { new Image().src = `images/modelcraft/${n}.png`; });
+      you.firstChild.style.backgroundImage = 'url(images/modelcraft/you.png)'; sit(0); ['you', ...foes].forEach(n => { new Image().src = `images/modelcraft/${n}.png`; });
       let n = 0, k = 0; t.textContent = calm.matches ? text : '';
       after(1100, () => every(110, () => {
         n = (n + 1) % 40; if (!n) sit(++k);
@@ -301,23 +301,31 @@ void main(){vec2 uv=(gl_FragCoord.xy-uMid)/min(uBox.x,uBox.y);
 
   const symbols = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   symbols.setAttribute('width', 0); symbols.setAttribute('height', 0); symbols.style.position = 'absolute'; symbols.innerHTML = D.shapes + D.faces;
-  let fonts = false;
+  let fonts = false, reveal = null;
 
   return {
     size() { size(); if (on) { root.style.clipPath = full(); tick(performance.now(), calm.matches); } },
     has: id => !!SCENES[id],
     get side() { return parseFloat(root.style.getPropertyValue('--side')); },
-    open(el, from) {
+    open(el, from, ready) {
       if (!fonts) { fonts = true; document.body.append(symbols); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500&family=IBM+Plex+Mono:wght@500&family=Instrument+Serif&family=Inter:wght@500&display=swap'; document.head.append(l); }
       clearTimeout(ended); strike(1); dir = 1; was = null; mixAt = -9999; dress(el); size(); on = true; root.classList.add('on'); run();
       if (move) move.cancel(); root.style.clipPath = full();
       if (!calm.matches && from) move = root.animate([{ clipPath: cut(from, 8) }, { clipPath: full() }], { duration: 820, easing: 'cubic-bezier(.72,0,.12,1)' });
+      if (!ready) return;
+      // Arrived by link: the colour moves at once, and the artwork makes its entrance together when it has loaded
+      const art = [...propsEl.querySelectorAll('img')]; if (photo) art.push(photo.querySelector('img') || Object.assign(new Image(), { src: photo.querySelector('video').poster }));
+      root.classList.add('waiting'); reveal = () => { reveal = null; root.classList.remove('waiting'); if (photo && !calm.matches) wipe(photo, 1); ready(); };
+      const go = () => { if (reveal) reveal(); };
+      Promise.allSettled(art.map(i => i.decode())).then(go); setTimeout(go, 4000);
     },
     swap(el, d) {
+      if (reveal) reveal();
       const covered = !!photo || 'photo' in el.dataset; strike(d); dir = d; was = calm.matches || covered ? null : now; mixAt = performance.now(); dress(el); res(); run();
       if (photo && !calm.matches) wipe(photo, d);
     },
     close(to) {                                      // pour back into the plate, or fade
+      if (reveal) reveal();
       if (!on) return; knob.hidden = true; delete document.body.dataset.tone; ['--a', '--b', '--c'].forEach(v => document.body.style.removeProperty(v));
       strike(0); timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = [];
       const end = () => { on = false; root.classList.remove('on'); };

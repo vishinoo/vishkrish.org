@@ -11,9 +11,9 @@
   <meta property="og:image" content="https://vishkrish.org/images/plates/racer.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="styles.css">
-  <script>document.documentElement.classList.add('js')</script>
+  <script>document.documentElement.classList.add('js', 'boot')</script>
 </head>
 <!-- Generated from template.html by build.py: edit those, not index.html -->
 <body data-view="tray">
@@ -33,6 +33,16 @@
       <ul class="works">
 {{works}}      </ul>
     </div>
+    <script>
+      // A link to one work loads that work first: its artwork jumps the queue and every other cover waits
+      (() => {
+        const id = location.hash.slice(1), el = document.querySelector(`.work[data-id="${CSS.escape(id)}"]`);
+        if (!el) { if (id !== 'about') document.querySelectorAll('.plate img').forEach(i => { i.loading = 'eager'; }); return; }
+        const d = el.dataset, dir = `images/covers/${id}/`; document.body.style.backgroundColor = d.tint;
+        const first = d.clip ? [d.clip + '.jpg'] : d.photo ? [d.photo] : [dir + 'mark.webp', ...Array.from({ length: +d.layers }, (_, i) => `${dir}${i + 1}.webp`)];
+        first.forEach(href => document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', href, fetchPriority: 'high' })));
+      })();
+    </script>
 
     <div class="now" aria-live="polite"><p class="now-title"></p><p class="now-kind"></p></div>
 
@@ -45,8 +55,9 @@
         <div class="frame"></div>
       </figure>
       <div class="about-text">
-        <h2 id="about-title">I like building things people use, then writing about why they matter.</h2>
-        <p>I'm a Bachelor of Commerce student at the University of Alberta, class of 2028, and previously a financial engineer at Flare Risk Labs. I made $100k+ in ecommerce, then built Tickr, an app with 6,500+ downloads and 3M+ views. Now I'm building Noctus, and I hope to spend my career as a founder or in venture capital.</p>
+        <h2 id="about-title">When I get curious about something, I end up building it.</h2>
+        <p>I made $100k+ in ecommerce, then taught myself to ship software. Tickr, my iPhone app, has 6,500+ downloads and 3M+ views. When my finance game needed a spreadsheet engine, I wrote one from scratch. I've been a financial engineer at Flare Risk Labs, I write about markets, and I paint.</p>
+        <p>I'm studying commerce at the University of Alberta, class of 2028, and building Noctus. I'm open to work, and the harder the problem, the better.</p>
         <p class="links"><a href="mailto:{{Email}}" data-contact>Email me</a><a href="resume/vishnu-krishnamurthy-resume-finance.pdf" target="_blank">Finance résumé</a><a href="resume/vishnu-krishnamurthy-resume-software.pdf" target="_blank">Software résumé</a></p>
       </div>
     </section>
@@ -80,8 +91,6 @@
 
   <script src="scene-data.js"></script>
   <script src="scenes.js"></script>
-  <script src="painting.js"></script>
-  <script src="grain.js"></script>
   <script src="main.js"></script>
 </body>
 </html>
